@@ -14,6 +14,7 @@ import {
   LTileLayer,
 } from '../src';
 import { mapProvide } from '../src/core/Map';
+import ExampleGallery from './ExampleGallery.vue';
 
 const repository = 'https://github.com/brandonxiang/vueleaflet';
 const docs = `${repository}/blob/next/docs/components.md`;
@@ -158,6 +159,7 @@ async function copy(text: string, target: string) {
       >
       <nav aria-label="Main navigation">
         <a href="#components">Components</a>
+        <a href="#examples">Examples</a>
         <a href="#quickstart">Quick start</a>
       </nav>
       <a class="github-link" :href="repository"
@@ -312,13 +314,15 @@ async function copy(text: string, target: string) {
       </div>
     </section>
 
+    <ExampleGallery />
+
     <section
       id="quickstart"
       class="quickstart shell"
       aria-labelledby="quickstart-title"
     >
       <div>
-        <p class="eyebrow section-index">02 / QUICK START</p>
+        <p class="eyebrow section-index">03 / QUICK START</p>
         <h2 id="quickstart-title">Put your first<br />pin on the map.</h2>
         <ol class="steps">
           <li>

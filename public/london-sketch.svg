@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="none" role="img" aria-labelledby="title desc">
+  <title id="title">Illustrated map of central London</title>
+  <desc id="desc">A historical-style schematic showing the Thames with Westminster in the southwest and St Paul’s in the northeast.</desc>
+  <defs>
+    <pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 2h8M2 0v8" stroke="#745e36" stroke-width=".35" opacity=".25"/>
+    </pattern>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="m0 5 5-5" stroke="#8a6f44" stroke-width=".65"/>
+    </pattern>
+  </defs>
+  <path fill="#eeddb3" d="M0 0h800v600H0z"/>
+  <path fill="url(#paper)" d="M0 0h800v600H0z"/>
+  <g fill="url(#hatch)" stroke="#96774a" stroke-width="2">
+    <path d="m65 258 168 2 42 46-29 51-96 12-59-22Z"/>
+    <path d="m290 134 66-22 61 40-18 49-64 6Z"/>
+    <path d="m570 122 107-38 58 45-31 55-104 5Z"/>
+    <path d="m524 426 93-36 92 15-2 49-105 20Z"/>
+  </g>
+  <g fill="none" stroke="#9e7b4f" stroke-width="2" opacity=".8">
+    <path d="M28 226 190 220 301 171 441 165 534 133 767 139M30 247l164-12 110-48 145-2 102-37 216 6M30 211l155-8 110-48 143-4 104-32 225 4"/>
+    <path d="M34 350 134 392 238 390 365 309 469 240 629 226 766 244M34 367l95 42 106-1 133-80 102-71 157-15 143 17M35 334l106 38 93 2 120-82 106-69 167-14 143 21"/>
+    <path d="M117 183 155 252 151 363 182 460 208 550M242 184l-15 102 41 98 31 111M337 171l-30 123 34 112-5 112M435 162l-35 136 25 102 1 142M548 121l-30 144 21 108 34 173M658 151l-46 105 43 127 43 143M742 173l-49 119 42 137 27 97"/>
+    <path d="M50 523 191 475 348 468 517 446 759 441M46 540l153-48 145-5 178-22 237-6M46 561l155-52 145-5 183-22 230-7"/>
+  </g>
+  <path d="M116 627c38-84 69-135 139-182 58-39 132-79 163-118 35-42 72-53 154-41 92 14 162 6 254-24" fill="none" stroke="#496c62" stroke-width="51"/>
+  <path d="M116 627c38-84 69-135 139-182 58-39 132-79 163-118 35-42 72-53 154-41 92 14 162 6 254-24" fill="none" stroke="#8eaaa0" stroke-width="43"/>
+  <g stroke="#675238" stroke-width="5">
+    <path d="m156 480 58 63m104-158 49 54m168-180-10 55m123-53 4 63"/>
+  </g>
+  <g font-family="Georgia, serif" fill="#49351f">
+    <text x="48" y="78" font-size="37" letter-spacing="8">LONDON</text>
+    <text x="49" y="104" font-size="15" letter-spacing="4">ILLUSTRATED PLAN</text>
+    <text x="68" y="463" font-size="20">Westminster</text>
+    <text x="617" y="201" font-size="20">St Paul’s</text>
+    <text x="584" y="371" font-size="17" font-style="italic">River Thames</text>
+    <text x="598" y="550" font-size="14" letter-spacing="2">NOT TO SCALE</text>
+  </g>
+  <g fill="none" stroke="#695334" stroke-width="2">
+    <path d="M14 14h772v572H14zM22 22h756v556H22z"/>
+    <circle cx="727" cy="75" r="28"/>
+    <path d="m727 48-7 28 7-4 7 4-7-28v54m-26-27h52"/>
+  </g>
+</svg>
