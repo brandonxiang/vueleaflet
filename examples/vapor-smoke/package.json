@@ -1,0 +1,17 @@
+{
+  "name": "vueleaflet-vapor-smoke",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "leaflet": "1.9.4",
+    "vue": "3.6.0-rc.17"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "6.0.11",
+    "vite": "8.4.0"
+  }
+}

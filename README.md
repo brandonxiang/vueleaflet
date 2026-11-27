@@ -19,6 +19,8 @@
 
 `vueleaflet` wraps common Leaflet map primitives as Vue components, so maps can be composed with familiar templates, props, slots, and events. It is inspired by [react-leaflet](https://github.com/PaulLeCam/react-leaflet) and [vue-google-maps](https://github.com/GuillaumeLeclerc/vue-google-maps).
 
+This branch uses **Vue 3.6.0-rc.17**, a prerelease. The library still uses the Virtual DOM; see the [Vapor interop example](examples/vapor-smoke/README.md) for the tested setup.
+
 ## ✨ Highlights
 
 - 🧩 **Declarative map composition** with Vue components.
@@ -129,6 +131,7 @@ See [docs/components.md](docs/components.md) for the full props and events refer
 - 🧭 [Leaflet component roadmap](docs/leaflet-component-roadmap.md)
 - ✅ [Optimization todo](docs/todo.md)
 - 🔌 [Plugin extension template](docs/plugin-extension.md)
+- 🧪 [Experimental Vue Vapor compatibility check](examples/vapor-smoke/README.md)
 - 🚢 [Release workflow](docs/release.md)
 
 ## 🛠️ Development

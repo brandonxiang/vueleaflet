@@ -14,11 +14,17 @@ export default defineConfig({
     // https://vitest.dev/guide/migration/#clearmocks-is-enabled-by-default
     clearMocks: false,
   },
+  resolve: {
+    // Prefer the website's runtime over any standalone Vapor fixture install.
+    dedupe: ['vue', 'leaflet'],
+    alias: { vueleaflet: resolve(rootDir, 'src/index.ts') },
+  },
   build: {
     outDir: 'build',
     rollupOptions: {
       input: {
         main: resolve(rootDir, 'index.html'),
+        vapor: resolve(rootDir, 'vapor/index.html'),
       },
     },
   },

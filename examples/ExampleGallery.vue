@@ -216,5 +216,15 @@ async function copySource() {
       </details>
       <p class="sr-only" role="status">{{ copyStatus }}</p>
     </div>
+    <aside class="vapor-callout" aria-labelledby="vapor-callout-title">
+      <div>
+        <p class="eyebrow">EXPERIMENTAL / VUE 3.6 RC</p>
+        <h3 id="vapor-callout-title">Vue Vapor compatibility</h3>
+        <p>Try regular vueleaflet components inside a Vapor app.</p>
+      </div>
+      <a class="button secondary" href="/vapor/"
+        >Open Vapor demo <span aria-hidden="true">→</span></a
+      >
+    </aside>
   </section>
 </template>

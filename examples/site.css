@@ -595,6 +595,66 @@ h2 {
   color: var(--green);
   text-decoration: underline;
 }
+.vapor-callout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-top: 18px;
+  padding: clamp(16px, 2.5vw, 24px);
+  background: #ebf1e6;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+.vapor-callout h3 {
+  margin: 4px 0;
+  font-size: 1.22rem;
+}
+.vapor-callout p:last-child,
+.vapor-card p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.vapor-page {
+  max-width: 840px;
+  padding-block: clamp(36px, 6vw, 74px);
+}
+.vapor-page h1 {
+  font-size: clamp(2.8rem, 6vw, 5.1rem);
+  margin-block: 12px 18px;
+}
+.vapor-page .hero-description {
+  max-width: 52ch;
+}
+.vapor-card {
+  margin-block: 24px 18px;
+  padding: clamp(14px, 3vw, 22px);
+}
+.vapor-card h2 {
+  font-size: clamp(1.85rem, 4vw, 2.5rem);
+  margin-bottom: 6px;
+}
+.vapor-actions {
+  margin-block: 12px;
+}
+.vapor-actions button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.vapor-map,
+.vapor-map-empty {
+  height: 300px;
+}
+.vapor-map-empty {
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  text-align: center;
+  background: #edf2e8;
+  border: 1px dashed var(--line);
+  border-radius: 9px;
+}
 
 .quickstart {
   display: grid;
