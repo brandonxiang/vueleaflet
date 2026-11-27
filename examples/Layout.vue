@@ -1,276 +1,370 @@
 <script setup lang="ts">
+import L, {
+  type LatLngTuple,
+  type LeafletEvent,
+  type MapOptions,
+} from 'leaflet';
+import { computed, ref } from 'vue';
 import {
+  getMapInjectKey,
   LMap,
-  LPane,
-  LLayerGroup,
-  LFeatureGroup,
-  LTilelayer,
-  LTileLayerWMS,
-  LImageOverlay,
   LMarker,
-  LTooltip,
-  LPopup,
-  LCircle,
-  LCircleMarker,
-  LPolygon,
   LPolyline,
-  LRectangle,
-  LControlAttribution,
-  LControlLayers,
-  LControlZoom,
-  LControlScale,
-  LControl,
-  LGeojson,
+  LPopup,
+  LTileLayer,
 } from '../src';
-import '../node_modules/leaflet/dist/leaflet.css';
-import L from 'leaflet';
-import LCustomPlugin from './LCustomPlugin.vue';
+import { mapProvide } from '../src/core/Map';
 
-const mapOptions = {
-  zoom: 13,
-  center: { lat: 51.505, lng: -0.09 },
-  minZoom: 8,
-  maxZoom: 15,
-  attributionControl: false,
-  zoomControl: false,
+const repository = 'https://github.com/brandonxiang/vueleaflet';
+const docs = `${repository}/blob/next/docs/components.md`;
+const mapId = 'london-demo';
+const center: LatLngTuple = [51.508, -0.111];
+const initialZoom = 13;
+const mapOptions: MapOptions = {
+  center,
+  zoom: initialZoom,
+  scrollWheelZoom: false,
 };
-
-const tileLayerOptions = {
-  attribution: 'vue-leaflet',
-  maxZoom: 18,
-  id: 'mapbox/streets-v11',
-  tileSize: 512,
-  zoomOffset: -1,
-  accessToken:
-    'pk.eyJ1IjoieHdwaXNtZSIsImEiOiJ5cTlCQTlRIn0.QdV-wNUKbgs7jAlbVE747Q',
+const tileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const tileOptions = {
+  attribution:
+    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  maxZoom: 19,
 };
-
-const baseLayerOptions = {
-  geoqBlue: new L.TileLayer(
-    'http://map.geoq.cn/ArcGIS/rest/services/ChinaOnlineStreetPurplishBlue/MapServer/tile/{z}/{y}/{x}',
-    {
-      attribution: 'geoq blue',
-    }
-  ),
-  高德影像: new L.TileLayer(
-    'http://webst0{s}.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}',
-    {
-      subdomains: '1234',
-      attribution: '高德影像',
-    }
-  ),
-};
-
-const tmpGeojson = {
-  type: 'Feature',
-  geometry: {
-    type: 'Polygon',
-    coordinates: [
-      [
-        [-0.08, 51.509],
-        [-0.06, 51.503],
-        [-0.047, 51.51],
-      ],
-    ],
+const route: LatLngTuple[] = [
+  [51.5007, -0.1246],
+  [51.5011, -0.1225],
+  [51.502, -0.1196],
+  [51.5052, -0.1166],
+  [51.5073, -0.1109],
+  [51.508, -0.1094],
+  [51.5076, -0.1055],
+  [51.5083, -0.1018],
+  [51.5092, -0.0986],
+  [51.5109, -0.0985],
+  [51.5138, -0.0984],
+];
+const places: { id: string; name: string; point: LatLngTuple }[] = [
+  { id: 'westminster', name: 'Westminster', point: route[0] },
+  {
+    id: 'st-pauls',
+    name: 'St Paul’s Cathedral',
+    point: route[route.length - 1],
   },
-};
+];
+const markerIcon = L.divIcon({
+  className: 'demo-pin',
+  iconSize: [20, 20],
+  iconAnchor: [10, 10],
+  popupAnchor: [0, -10],
+});
+const routeVisible = ref(true);
+const tileError = ref(false);
+const coordinates = ref('51.508° N / 0.111° W');
 
-const imageBounds = [
-  [51.49, -0.13],
-  [51.52, -0.06],
+function updateCoordinates(event: LeafletEvent) {
+  const { lat, lng } = (event.target as L.Map).getCenter();
+  coordinates.value = `${Math.abs(lat).toFixed(3)}° ${lat < 0 ? 'S' : 'N'} / ${Math.abs(lng).toFixed(3)}° ${lng < 0 ? 'W' : 'E'}`;
+}
+
+function watchTiles(event: LeafletEvent) {
+  (event.target as L.TileLayer).once('tileerror', () => {
+    tileError.value = true;
+  });
+}
+
+function resetMap() {
+  mapProvide
+    .getMap(getMapInjectKey(mapId))
+    ?.setView(center, initialZoom, { animate: false });
+}
+
+const features = [
+  {
+    number: '01',
+    icon: 'layers',
+    title: 'Compose in Vue',
+    description:
+      'Nest tile layers, markers, and popups like any other Vue components. Pass options through props and listen to Leaflet events in your template.',
+    components: ['LMap', 'LTileLayer', 'LMarker'],
+  },
+  {
+    number: '02',
+    icon: 'route',
+    title: 'Draw on the map',
+    description:
+      'Plot routes, draw boundaries, or render GeoJSON. Group related layers and update them as your application state changes.',
+    components: ['LPolyline', 'LPolygon', 'LGeojson'],
+  },
+  {
+    number: '03',
+    icon: 'controls',
+    title: 'Add your own controls',
+    description:
+      'Add a scale or layer switcher, or put your own Vue content inside a Leaflet control using a slot.',
+    components: ['LControl', 'LControlScale', 'LControlLayers'],
+  },
 ];
 
-const wmsOptions = {
-  layers: 'nexrad-n0r-900913',
-  format: 'image/png',
-  transparent: true,
-  attribution: 'Weather data © IEM Nexrad',
-};
+const installCommand = 'npm install vueleaflet vue leaflet';
+const exampleCode = `<script setup lang="ts">
+import type { MapOptions } from 'leaflet';
+import { LMap, LTileLayer, LMarker } from 'vueleaflet';
+import 'leaflet/dist/leaflet.css';
+
+const options: MapOptions = { center: [51.508, -0.111], zoom: 13 };
+\x3c/script>
+
+<template>
+  <LMap id="my-map" :options="options" style="height: 360px">
+    <LTileLayer
+      url-template="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+      :options="{ attribution: '© OpenStreetMap contributors' }"
+    />
+    <LMarker id="pin" :position="[51.508, -0.111]" />
+  </LMap>
+</template>`;
+const copyStatus = ref('');
+const copiedTarget = ref('');
+const failedTarget = ref('');
+const copyLabel = computed(() =>
+  copiedTarget.value === 'example' ? 'Copied!' : 'Copy code'
+);
+
+async function copy(text: string, target: string) {
+  failedTarget.value = '';
+  try {
+    await navigator.clipboard.writeText(text);
+    copiedTarget.value = target;
+    copyStatus.value =
+      target === 'example' ? 'Example code copied.' : 'Install command copied.';
+  } catch {
+    copiedTarget.value = '';
+    failedTarget.value = target;
+    copyStatus.value =
+      'Clipboard unavailable. Select the text to copy it manually.';
+  }
+}
 </script>
 
 <template>
-  <div>
-    <h1>Basic UI Layers</h1>
-    <l-map id="map1" :options="mapOptions" ref="map1">
-      <l-tilelayer
-        urlTemplate="https://api.mapbox.com/styles/v1/{id}/tiles/{z}/{x}/{y}?access_token={accessToken}"
-        :options="tileLayerOptions"
-      />
-      <l-marker
-        id="marker1"
-        :latlng="{ lat: 51.505, lng: -0.09 }"
-        :options="{
-          title: 'marker1',
-          opacity: 1,
-          draggable: true,
-        }"
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="#top"
+        ><img src="/mark.svg" alt="" width="32" height="32" />vueleaflet<span
+          >.</span
+        ></a
       >
-        <l-tooltip :options="{ content: 'tooltip with marker1' }" />
-      </l-marker>
-      <l-marker
-        id="marker2"
-        :latlng="{ lat: 51.505, lng: -0.11 }"
-        :options="{
-          title: 'marker2',
-        }"
+      <nav aria-label="Main navigation">
+        <a href="#components">Components</a>
+        <a href="#quickstart">Quick start</a>
+      </nav>
+      <a class="github-link" :href="repository"
+        >GitHub <span aria-hidden="true">↗</span></a
       >
-        <l-popup :options="{ content: 'popup with marker2' }" />
-      </l-marker>
-      <l-tooltip
-        :options="{ content: 'tooltip standalone' }"
-        :latlng="{ lat: 51.505, lng: 0 }"
-      />
-      <l-popup
-        :options="{ content: 'popup standalone' }"
-        :latlng="{ lat: 51.505, lng: 0 }"
-      />
-    </l-map>
-  </div>
-  <div>
-    <h1>Vector Layers</h1>
-    <l-map id="map2" :options="mapOptions">
-      <l-tilelayer
-        urlTemplate="https://api.mapbox.com/styles/v1/{id}/tiles/{z}/{x}/{y}?access_token={accessToken}"
-        :options="tileLayerOptions"
-      />
-      <l-circle
-        :latlng="[51.508, -0.11]"
-        :options="{
-          color: 'red',
-          fillColor: '#f03',
-          fillOpacity: 0.5,
-          radius: 500,
-        }"
-      />
-      <LCircleMarker
-        :latlng="[51.512, -0.18]"
-        :options="{
-          color: 'red',
-          fillColor: '#f03',
-          fillOpacity: 0.5,
-          radius: 100,
-        }"
-      />
-      <l-polygon
-        :latlngs="[
-          [51.509, -0.08],
-          [51.503, -0.06],
-          [51.51, -0.047],
-        ]"
-      />
-      <l-polyline
-        :latlngs="[
-          [51.51, -0.09],
-          [51.505, -0.07],
-          [51.56, -0.048],
-        ]"
-      />
-      <l-rectangle
-        :latLngBounds="[
-          [51.51, -0.09],
-          [51.505, -0.07],
-        ]"
-      />
-    </l-map>
-  </div>
-  <div>
-    <h1>Control</h1>
-    <l-map
-      id="map3"
-      :options="{
-        ...mapOptions,
-        zoom: 10,
-        center: { lat: 26.33280692289788, lng: 114.78515624999999 },
-      }"
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="top" class="hero shell" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">
+          <span class="status-dot"></span> VUE 3 COMPONENTS FOR LEAFLET
+        </p>
+        <h1 id="hero-title">Build maps<br />the <em>Vue</em> way.</h1>
+        <p class="hero-description">
+          Make interactive maps with Vue components. Compose layers, markers,
+          and controls in your template, with Leaflet doing the work underneath.
+        </p>
+        <div class="actions">
+          <a class="button primary" href="#quickstart"
+            >Get started <span aria-hidden="true">↘</span></a
+          >
+          <a class="button secondary" :href="docs"
+            >Component docs <span aria-hidden="true">↗</span></a
+          >
+        </div>
+        <div class="install-line">
+          <span aria-hidden="true">$</span><code>{{ installCommand }}</code>
+          <button type="button" @click="copy(installCommand, 'install')">
+            {{ copiedTarget === 'install' ? 'Copied!' : 'Copy' }}
+          </button>
+        </div>
+        <p v-if="failedTarget === 'install'" class="copy-error">
+          {{ copyStatus }}
+        </p>
+        <p class="sr-only" role="status">{{ copyStatus }}</p>
+      </div>
+
+      <figure class="map-card" aria-labelledby="demo-caption">
+        <figcaption id="demo-caption" class="map-header">
+          <span><span class="status-dot"></span> LIVE DEMO</span>
+          <span>LONDON, UK</span>
+        </figcaption>
+        <div class="map-viewport">
+          <LMap
+            :id="mapId"
+            :options="mapOptions"
+            class="live-map"
+            role="region"
+            aria-label="Interactive London map"
+            @moveend="updateCoordinates"
+          >
+            <LTileLayer
+              :url-template="tileUrl"
+              :options="tileOptions"
+              @add="watchTiles"
+            />
+            <LPolyline
+              v-if="routeVisible"
+              :latlngs="route"
+              :options="{ color: '#176447', weight: 5, dashArray: '8 9' }"
+            />
+            <LMarker
+              v-for="place in places"
+              :id="place.id"
+              :key="place.id"
+              :position="place.point"
+              :options="{ icon: markerIcon, title: place.name }"
+            >
+              <LPopup :options="{ content: place.name }" />
+            </LMarker>
+          </LMap>
+          <p v-if="tileError" class="tile-note">
+            Some map tiles are unavailable. The route and markers still work.
+          </p>
+        </div>
+        <div class="map-toolbar">
+          <button
+            type="button"
+            class="route-toggle"
+            :aria-pressed="routeVisible"
+            @click="routeVisible = !routeVisible"
+          >
+            <span aria-hidden="true"></span> Walking route
+          </button>
+          <button type="button" class="reset-map" @click="resetMap">
+            Reset view <span aria-hidden="true">↺</span>
+          </button>
+        </div>
+        <p class="map-coordinates">
+          <span aria-hidden="true">⌖</span> {{ coordinates }}
+        </p>
+      </figure>
+    </section>
+
+    <section
+      id="components"
+      class="components-section"
+      aria-labelledby="components-title"
     >
-      <l-tilelayer
-        urlTemplate="https://api.mapbox.com/styles/v1/{id}/tiles/{z}/{x}/{y}?access_token={accessToken}"
-        :options="tileLayerOptions"
-      />
-      <LControlScale />
-      <LControlZoom :options="{ position: 'topright' }" />
-      <LControlAttribution />
-      <LControlLayers :base-layers="baseLayerOptions" />
-    </l-map>
-  </div>
-  <div>
-    <h1>Layer Containers and Overlays</h1>
-    <l-map id="map4" :options="mapOptions">
-      <LPane name="labels" :z-index="650" class-name="labels-pane" />
-      <l-tilelayer
-        urlTemplate="https://api.mapbox.com/styles/v1/{id}/tiles/{z}/{x}/{y}?access_token={accessToken}"
-        :options="tileLayerOptions"
-      />
-      <LLayerGroup>
-        <l-marker
-          id="group-marker"
-          :latlng="{ lat: 51.506, lng: -0.095 }"
-          :options="{ title: 'group marker' }"
-        />
-        <l-circle
-          :latlng="[51.508, -0.11]"
-          :options="{ color: '#2563eb', radius: 300 }"
-        />
-      </LLayerGroup>
-      <LFeatureGroup>
-        <LGeojson :geojson="tmpGeojson" />
-      </LFeatureGroup>
-      <LImageOverlay
-        url="https://leafletjs.com/examples/overlays/uqm_map_full.png"
-        :bounds="imageBounds"
-        :options="{ opacity: 0.35 }"
-      />
-      <LTileLayerWMS
-        base-url="https://mesonet.agron.iastate.edu/cgi-bin/wms/nexrad/n0r.cgi"
-        :options="wmsOptions"
-      />
-      <LControl position="bottomleft">
-        <div class="example-control">Custom control</div>
-      </LControl>
-    </l-map>
-  </div>
-  <div>
-    <h1>Custom Plugin</h1>
-    <l-map id="map5" :options="mapOptions">
-      <l-tilelayer
-        urlTemplate="https://api.mapbox.com/styles/v1/{id}/tiles/{z}/{x}/{y}?access_token={accessToken}"
-        :options="tileLayerOptions"
-      />
-      <LCustomPlugin />
-    </l-map>
-  </div>
+      <div class="shell">
+        <p class="eyebrow section-index">01 / COMPONENTS</p>
+        <div class="section-heading">
+          <h2 id="components-title">The pieces of your map.</h2>
+          <a class="text-link" :href="docs"
+            >Full component reference <span aria-hidden="true">↗</span></a
+          >
+        </div>
+        <div class="feature-grid">
+          <article
+            v-for="feature in features"
+            :key="feature.number"
+            class="feature-card"
+          >
+            <div class="feature-top">
+              <svg
+                viewBox="0 0 24 24"
+                width="24"
+                height="24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  v-if="feature.icon === 'layers'"
+                  d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"
+                />
+                <path
+                  v-else-if="feature.icon === 'route'"
+                  d="M7 6a2 2 0 1 0-4 0 2 2 0 0 0 4 0Zm0 0h9a3 3 0 1 1 0 6H8a3 3 0 0 0 0 6h9m0 0a2 2 0 1 1 4 0 2 2 0 0 1-4 0Z"
+                />
+                <path
+                  v-else
+                  d="M4 7h5m4 0h7M4 12h10m4 0h2M4 17h2m4 0h10M9 5v4m5 1v4m-8 1v4"
+                />
+              </svg>
+              <span>{{ feature.number }}</span>
+            </div>
+            <h3>{{ feature.title }}</h3>
+            <p>{{ feature.description }}</p>
+            <ul class="component-tags" aria-label="Example components">
+              <li v-for="component in feature.components" :key="component">
+                {{ component }}
+              </li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="quickstart"
+      class="quickstart shell"
+      aria-labelledby="quickstart-title"
+    >
+      <div>
+        <p class="eyebrow section-index">02 / QUICK START</p>
+        <h2 id="quickstart-title">Put your first<br />pin on the map.</h2>
+        <ol class="steps">
+          <li>
+            Install <code>vueleaflet</code>, <code>vue</code>, and
+            <code>leaflet</code>.
+          </li>
+          <li>
+            Import Leaflet’s stylesheet and give <code>LMap</code> a height.
+          </li>
+          <li>Add a tile layer and a marker inside the map.</li>
+        </ol>
+        <a class="text-link" :href="`${repository}/blob/next/README.md`"
+          >Read the full guide <span aria-hidden="true">↗</span></a
+        >
+      </div>
+      <div class="code-card">
+        <div class="code-header">
+          <span>MapExample.vue</span
+          ><button type="button" @click="copy(exampleCode, 'example')">
+            {{ copyLabel }}
+          </button>
+        </div>
+        <pre
+          tabindex="0"
+          aria-label="Vue map example"
+        ><code>{{ exampleCode }}</code></pre>
+        <p v-if="failedTarget === 'example'" class="copy-error">
+          {{ copyStatus }}
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a class="wordmark" href="#top"
+        ><img src="/mark.svg" alt="" width="26" height="26" />vueleaflet<span
+          >.</span
+        ></a
+      >
+      <p>Open source under the MIT license.</p>
+      <nav aria-label="Project links">
+        <a :href="repository">GitHub ↗</a
+        ><a href="https://www.npmjs.com/package/vueleaflet">npm ↗</a
+        ><a href="https://leafletjs.com/">Leaflet ↗</a>
+      </nav>
+    </div>
+  </footer>
 </template>
-
-<style lang="css">
-#app {
-  width: 100%;
-  height: 100%;
-}
-
-#map1,
-#map2,
-#map3,
-#map4,
-#map5 {
-  height: 300px;
-}
-
-html,
-body {
-  padding: 0;
-  margin: 0;
-  height: 100%;
-}
-
-h1 {
-  padding: 0 20px;
-}
-
-.example-control {
-  padding: 8px 10px;
-  background: #ffffff;
-  border: 1px solid #d1d5db;
-  border-radius: 4px;
-  font-size: 12px;
-}
-</style>
