@@ -2,3 +2,17 @@ overrides:
   glob: 12.0.0
   js-cookie: 3.0.7
   ws: 8.20.1
+  vite@*: 'catalog:'
+  vitest@*: 'catalog:'
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+  # Keep Vitest aligned with the version bundled by Vite+.
+  vitest: 5.1.1
+  vite-plus: 1.8.0
+# Remove these exceptions once the upstream dependency chains stop using them.
+allowedDeprecatedVersions:
+  # release-it → git-url-parse → git-up → parse-url
+  '@types/parse-path': '7.1.0'
+  # Vite+ Core pins yuku-parser, which pins yuku-core.
+  yuku-parser: '0.19.0'
+  yuku-core: '0.19.0'

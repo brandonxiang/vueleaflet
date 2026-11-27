@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import type { Control, Layer, LayerGroup, Map } from 'leaflet';
 import { createLeafletLayerProvider, LEAFLET_LAYER_PROVIDER } from './Layer';
 
@@ -81,6 +81,64 @@ describe('Leaflet layer provider', () => {
 
     expect(target.removeLayer).toHaveBeenCalledWith(layer);
     expect(parent.removeLayer).toHaveBeenCalledWith(layer);
+  });
+
+  it('does not attach layers or controls removed before a target is ready', () => {
+    const layer = createLayer();
+    const control = createControl();
+    const target = {
+      addLayer: vi.fn(),
+      addControl: vi.fn(),
+    } as unknown as Map;
+    const provider = createLeafletLayerProvider();
+
+    provider.addLayer(layer);
+    provider.addControl(control);
+    provider.removeLayer(layer);
+    provider.removeControl(control);
+    provider.setTarget(target);
+
+    expect(target.addLayer).not.toHaveBeenCalled();
+    expect(target.addControl).not.toHaveBeenCalled();
+  });
+
+  it('keeps controls queued while the target is a layer group and flushes them once a map is available', () => {
+    const control = createControl();
+    const group = { addLayer: vi.fn() } as unknown as LayerGroup;
+    const map = { addControl: vi.fn() } as unknown as Map;
+    const provider = createLeafletLayerProvider();
+
+    provider.addControl(control);
+    provider.setTarget(group);
+    expect(group.addLayer).not.toHaveBeenCalled();
+
+    provider.setTarget(map);
+    provider.setTarget(map);
+    expect(map.addControl).toHaveBeenCalledExactlyOnceWith(control);
+  });
+
+  it('discards pending work and detaches the current target when cleared', () => {
+    const group = { addLayer: vi.fn() } as unknown as LayerGroup;
+    const map = {
+      addLayer: vi.fn(),
+      addControl: vi.fn(),
+    } as unknown as Map;
+    const provider = createLeafletLayerProvider();
+
+    provider.addLayer(createLayer());
+    provider.addControl(createControl());
+    provider.clearTarget();
+    provider.setTarget(group);
+    expect(group.addLayer).not.toHaveBeenCalled();
+
+    provider.clearTarget();
+    const newLayer = createLayer();
+    provider.addLayer(newLayer);
+    expect(group.addLayer).not.toHaveBeenCalled();
+
+    provider.setTarget(map);
+    expect(map.addLayer).toHaveBeenCalledExactlyOnceWith(newLayer);
+    expect(map.addControl).not.toHaveBeenCalled();
   });
 
   it('adds and removes controls when the target is a map', () => {

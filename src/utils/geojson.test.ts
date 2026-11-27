@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-import type { GeoJSON as LeafletGeoJSON, Layer } from 'leaflet';
+import { describe, expect, it, vi } from 'vite-plus/test';
+import L, { type GeoJSON as LeafletGeoJSON, type Layer } from 'leaflet';
 import { createTrackedGeoJsonOptions, syncGeoJsonFeatures } from './geojson';
 
 const createFeature = (id: string) => ({
@@ -48,6 +48,38 @@ describe('geojson feature sync', () => {
     expect(layer.removeLayer).toHaveBeenCalledWith(oldLayer);
     expect(layer.addData).toHaveBeenCalledWith(geojson.features[0]);
     expect(layer.clearLayers).not.toHaveBeenCalled();
+  });
+
+  it('replaces a feature with the same numeric property id and tracks the new layer', () => {
+    const featureLayers = new Map<string | number, Layer>();
+    const original = {
+      ...createFeature('unused'),
+      id: undefined,
+      properties: { key: 0 },
+    };
+    const layer = L.geoJSON(
+      original,
+      createTrackedGeoJsonOptions(featureLayers, 'key')
+    );
+    const previous = featureLayers.get(0);
+    expect(previous).toBeDefined();
+
+    const moved = {
+      ...original,
+      geometry: { type: 'Point' as const, coordinates: [5, 48] },
+    };
+    syncGeoJsonFeatures(
+      layer,
+      { type: 'FeatureCollection', features: [moved] },
+      featureLayers,
+      'key'
+    );
+
+    const current = featureLayers.get(0);
+    expect(current).toBeInstanceOf(L.Marker);
+    expect(current).not.toBe(previous);
+    expect(layer.getLayers()).toEqual([current]);
+    expect((current as L.Marker).getLatLng()).toEqual(L.latLng(48, 5));
   });
 
   it('falls back to full refresh when feature ids are missing', () => {
