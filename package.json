@@ -5,14 +5,13 @@
   "files": [
     "dist"
   ],
-  "main": "./dist/vueleaflet.umd.js",
+  "main": "./dist/vueleaflet.es.js",
   "module": "./dist/vueleaflet.es.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/vueleaflet.es.js",
-      "require": "./dist/vueleaflet.umd.js",
-      "types": "./dist/index.d.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/vueleaflet.es.js"
     }
   },
   "scripts": {
@@ -27,12 +26,11 @@
     "test:watch": "vp test"
   },
   "dependencies": {
-    "leaflet": "^1.9.4",
+    "leaflet": "2.0.0-beta.5",
     "vue": "3.6.0-rc.17"
   },
   "devDependencies": {
     "@types/geojson": "7946.0.16",
-    "@types/leaflet": "^1.9.23",
     "@types/node": "^26.6.11",
     "@vitejs/plugin-vue": "^6.0.11",
     "@vue/test-utils": "^2.6.0",

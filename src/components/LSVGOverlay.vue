@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import L, {
+import {
   type ImageOverlayOptions,
   type LatLngBoundsExpression,
+  SVGOverlay,
 } from 'leaflet';
 import { type PropType, useAttrs, watch } from 'vue';
 import { useLeafletLayer } from '../composables/useLeafletLayer';
@@ -26,7 +27,19 @@ const props = defineProps({
 });
 
 const svgOverlayRef = useLeafletLayer(
-  () => L.svgOverlay(props.svg, props.bounds, props.options),
+  () => {
+    if (typeof props.svg !== 'string') {
+      return new SVGOverlay(props.svg, props.bounds, props.options);
+    }
+    const root = new DOMParser().parseFromString(
+      props.svg,
+      'image/svg+xml'
+    ).documentElement;
+    if (!(root instanceof SVGSVGElement)) {
+      throw new TypeError('LSVGOverlay requires a valid SVG document');
+    }
+    return new SVGOverlay(root, props.bounds, props.options);
+  },
   {
     attrs,
     events: layerEvents,

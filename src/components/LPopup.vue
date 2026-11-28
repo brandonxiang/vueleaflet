@@ -1,40 +1,28 @@
 <script setup lang="ts">
-import L, { LatLngExpression, PopupOptions } from 'leaflet';
-import { PropType, inject, nextTick } from 'vue';
-import { MarkerProvide } from '../core/Marker';
-import { MapProvide } from '../core/Map';
-import {
-  MAP_PROVIDE,
-  MARK_PROVIDE,
-  getMapInjectKey,
-  getMarkerInjectKey,
-} from '../utils/injectKey';
-
-const mapProvide = inject<MapProvide>(MAP_PROVIDE);
-const markerProvide = inject<MarkerProvide>(MARK_PROVIDE);
-
-const mapKey = getMapInjectKey();
-const markerKey = getMarkerInjectKey();
+import { type LatLngExpression, type PopupOptions, Popup } from 'leaflet';
+import type { PropType } from 'vue';
+import { useLeafletDivOverlay } from '../composables/useLeafletDivOverlay';
 
 const props = defineProps({
-  latlng: {
-    type: Object as PropType<LatLngExpression>,
-    required: false,
-  },
-  options: {
-    type: Object as PropType<PopupOptions>,
-    required: false,
-  },
+  latlng: [Array, Object] as PropType<LatLngExpression>,
+  options: Object as PropType<PopupOptions>,
 });
 
-nextTick(() => {
-  const popup = L.popup(props.options);
-  if (props.latlng) {
-    popup.setLatLng(props.latlng);
-    mapProvide?.getMap(mapKey)?.addLayer(popup);
-  } else {
-    markerProvide?.getMarker(markerKey)?.bindPopup(popup);
+const slotTarget = useLeafletDivOverlay(
+  props,
+  () => new Popup(props.options),
+  (marker, popup) => {
+    marker.bindPopup(popup);
+    return () => {
+      popup.remove();
+      if (marker.getPopup() === popup) marker.unbindPopup();
+    };
   }
-});
+);
 </script>
-<template></template>
+
+<template>
+  <Teleport v-if="slotTarget && $slots.default" :to="slotTarget">
+    <slot />
+  </Teleport>
+</template>

@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import L, {
+import {
   type LatLngBoundsExpression,
   type LatLngTuple,
   type LeafletEvent,
   type MapOptions,
+  DivIcon,
+  SimpleCRS,
+  type LeafletMap,
 } from 'leaflet';
 import { computed, ref } from 'vue';
 import { LMap, LMarker, LPopup, LSVGOverlay } from '../../src';
@@ -92,7 +95,7 @@ const bounds: LatLngBoundsExpression = [
   [height, width],
 ];
 const mapOptions: MapOptions = {
-  crs: L.CRS.Simple,
+  crs: SimpleCRS,
   center: [height / 2, width / 2],
   zoom: -1,
   minZoom: -3,
@@ -102,7 +105,7 @@ const mapOptions: MapOptions = {
   scrollWheelZoom: false,
   attributionControl: false,
 };
-const icon = L.divIcon({
+const icon = new DivIcon({
   className: '',
   iconSize: [16, 16],
   iconAnchor: [8, 8],
@@ -179,7 +182,7 @@ let fitted = false;
 function fitOnFirstLayer(event: LeafletEvent) {
   if (fitted) return;
   fitted = true;
-  const map = event.target as L.Map;
+  const map = event.target as LeafletMap;
   const fit = () =>
     map.fitBounds(bounds, { padding: [20, 20], maxZoom: 0, animate: false });
   fit();

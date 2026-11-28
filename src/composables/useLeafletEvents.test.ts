@@ -51,4 +51,22 @@ describe('bindLeafletEvents', () => {
 
     expect(target.off).toHaveBeenCalledTimes(1);
   });
+
+  it('forwards a native pointer event to both the new and legacy Vue listeners', () => {
+    const target = { on: vi.fn(), off: vi.fn() } as unknown as Evented;
+    const pointer = vi.fn();
+    const mouse = vi.fn();
+    bindLeafletEventsFromAttrs(
+      target,
+      { onPointerover: pointer, onMouseover: mouse },
+      ['pointerover']
+    );
+
+    const [eventName, handler] = vi.mocked(target.on).mock.calls[0];
+    const event = { type: 'pointerover' } as LeafletEvent;
+    handler(event);
+    expect(eventName).toBe('pointerover');
+    expect(pointer).toHaveBeenCalledExactlyOnceWith(event);
+    expect(mouse).toHaveBeenCalledExactlyOnceWith(event);
+  });
 });

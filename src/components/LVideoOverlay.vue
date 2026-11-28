@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import L, {
+import {
   type LatLngBoundsExpression,
   type VideoOverlayOptions,
+  VideoOverlay,
 } from 'leaflet';
 import { type PropType, useAttrs, watch } from 'vue';
 import { useLeafletLayer } from '../composables/useLeafletLayer';
@@ -26,7 +27,7 @@ const props = defineProps({
 });
 
 const videoOverlayRef = useLeafletLayer(
-  () => L.videoOverlay(props.url, props.bounds, props.options),
+  () => new VideoOverlay(props.url, props.bounds, props.options),
   {
     attrs,
     events: layerEvents,

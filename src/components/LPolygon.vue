@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import L, { PolylineOptions, LatLngExpression } from 'leaflet';
+import { PolylineOptions, LatLngExpression, Polygon } from 'leaflet';
 import { PropType, useAttrs, watch } from 'vue';
 import { useLeafletLayer } from '../composables/useLeafletLayer';
 import { layerEvents } from '../utils/events';
@@ -21,7 +21,7 @@ const props = defineProps({
 });
 
 const polygonRef = useLeafletLayer(
-  () => L.polygon(props.latlngs, props.options),
+  () => new Polygon(props.latlngs, props.options),
   {
     attrs,
     events: layerEvents,

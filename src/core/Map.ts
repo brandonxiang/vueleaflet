@@ -14,10 +14,15 @@ const setMap = (key: string, content: Map) => {
   map.value[key] = content;
 };
 
+const removeMap = (key: string) => {
+  delete map.value[key];
+};
+
 export const mapProvide = {
   map,
   getMap,
   setMap,
+  removeMap,
 };
 
 export type MapProvide = typeof mapProvide;

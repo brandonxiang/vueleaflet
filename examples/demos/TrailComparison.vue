@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import L, { type LatLngTuple, type MapOptions } from 'leaflet';
+import { type LatLngTuple, type MapOptions, LatLng } from 'leaflet';
 import { ref } from 'vue';
 import {
   LControlScale,
@@ -70,7 +70,7 @@ function distance(points: LatLngTuple[]) {
     .slice(1)
     .reduce(
       (total, point, index) =>
-        total + L.latLng(points[index]).distanceTo(L.latLng(point)),
+        total + new LatLng(points[index]).distanceTo(new LatLng(point)),
       0
     );
   return `${(meters / 1000).toFixed(1)} km`;

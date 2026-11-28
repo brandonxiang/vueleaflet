@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import L, { type TileLayerOptions } from 'leaflet';
+import { type TileLayerOptions, TileLayer } from 'leaflet';
 import { type PropType, useAttrs, watch } from 'vue';
 import { useLeafletLayer } from '../composables/useLeafletLayer';
 import { layerEvents } from '../utils/events';
@@ -19,7 +19,7 @@ const props = defineProps({
 });
 
 const tileLayerRef = useLeafletLayer(
-  () => L.tileLayer(props.urlTemplate, props.options),
+  () => new TileLayer(props.urlTemplate, props.options),
   {
     attrs,
     events: layerEvents,

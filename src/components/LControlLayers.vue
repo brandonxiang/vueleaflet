@@ -1,25 +1,25 @@
 <script setup lang="ts">
-import L from 'leaflet';
+import { LayersControl, type Layer, type LayersControlOptions } from 'leaflet';
 import { PropType } from 'vue';
 import { useLeafletControl } from '../composables/useLeafletControl';
 
 const props = defineProps({
   baseLayers: {
-    type: Object as PropType<L.Control.LayersObject>,
+    type: Object as PropType<Record<string, Layer>>,
     required: false,
   },
   overlays: {
-    type: Object as PropType<L.Control.LayersObject>,
+    type: Object as PropType<Record<string, Layer>>,
     required: false,
   },
   options: {
-    type: Object as PropType<L.Control.LayersOptions>,
+    type: Object as PropType<LayersControlOptions>,
     required: false,
   },
 });
 
-useLeafletControl(() =>
-  L.control.layers(props.baseLayers, props.overlays, props.options)
+useLeafletControl(
+  () => new LayersControl(props.baseLayers, props.overlays, props.options)
 );
 </script>
 

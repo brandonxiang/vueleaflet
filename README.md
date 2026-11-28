@@ -19,7 +19,7 @@
 
 `vueleaflet` wraps common Leaflet map primitives as Vue components, so maps can be composed with familiar templates, props, slots, and events. It is inspired by [react-leaflet](https://github.com/PaulLeCam/react-leaflet) and [vue-google-maps](https://github.com/GuillaumeLeclerc/vue-google-maps).
 
-This branch uses **Vue 3.6.0-rc.17**, a prerelease. The library still uses the Virtual DOM; see the [Vapor interop example](examples/vapor-smoke/README.md) for the tested setup.
+This branch uses **Leaflet 2.0.0-beta.5** and **Vue 3.6.0-rc.17**. Leaflet 2 is ESM-only and includes its own TypeScript types; use named imports and remove `@types/leaflet` when migrating. The `next` build no longer ships a UMD/CommonJS entry. The Vue components still use the Virtual DOM; see the [Vapor interop example](examples/vapor-smoke/README.md) for the tested setup.
 
 ## ✨ Highlights
 
@@ -27,7 +27,8 @@ This branch uses **Vue 3.6.0-rc.17**, a prerelease. The library still uses the V
 - 🗂️ **Layer containers** via `LLayerGroup` and `LFeatureGroup`.
 - 🛰️ **Raster and overlay support** for tile layers, WMS, image, video, and SVG overlays.
 - 📍 **Marker, popup, tooltip, vector, and GeoJSON components** for common map workflows.
-- 🎛️ **Built-in and custom controls** with Vue slot content.
+- 🎛️ **Built-in and custom controls** with Vue slot content, including fullscreen with Leaflet 2.
+- 🔄 **Two-way map view binding**, reactive popup/tooltip slots, and reactive marker rotation.
 - ⚡ **Vite Plus powered toolchain** with `vp` scripts for dev, build, and test.
 - ✅ **Typed builds and unit tests** for safer library changes.
 
@@ -37,10 +38,10 @@ This branch uses **Vue 3.6.0-rc.17**, a prerelease. The library still uses the V
 npm install vueleaflet vue leaflet
 ```
 
-Leaflet CSS is required in your app entry:
+Install the published release from npm. To try the Leaflet 2 features below, use a library build from this branch rather than assuming the current npm release includes them.
 
 ```ts
-import 'leaflet/dist/leaflet.css';
+import 'leaflet/dist/leaflet.css'; // Leaflet CSS is required in your app entry.
 ```
 
 ## 🚀 Quick Start
@@ -72,14 +73,14 @@ const mapOptions = {
 
 ## 🧱 Component Coverage
 
-| Category            | Components                                                                           |
-| ------------------- | ------------------------------------------------------------------------------------ |
-| 🗺️ Map              | `LMap`, `LPane`                                                                      |
-| 🗂️ Layer containers | `LLayerGroup`, `LFeatureGroup`                                                       |
-| 🧱 Raster layers    | `LTilelayer`, `LTileLayer`, `LTileLayerWMS`                                          |
-| 📍 Marker/overlays  | `LMarker`, `LPopup`, `LTooltip`, `LImageOverlay`, `LVideoOverlay`, `LSVGOverlay`     |
-| 📐 Vector layers    | `LCircle`, `LCircleMarker`, `LPolygon`, `LPolyline`, `LRectangle`, `LGeojson`        |
-| 🎛️ Controls         | `LControl`, `LControlAttribution`, `LControlLayers`, `LControlScale`, `LControlZoom` |
+| Category            | Components                                                                                                 |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 🗺️ Map              | `LMap`, `LPane`                                                                                            |
+| 🗂️ Layer containers | `LLayerGroup`, `LFeatureGroup`                                                                             |
+| 🧱 Raster layers    | `LTilelayer`, `LTileLayer`, `LTileLayerWMS`                                                                |
+| 📍 Marker/overlays  | `LMarker`, `LPopup`, `LTooltip`, `LImageOverlay`, `LVideoOverlay`, `LSVGOverlay`                           |
+| 📐 Vector layers    | `LCircle`, `LCircleMarker`, `LPolygon`, `LPolyline`, `LRectangle`, `LGeojson`                              |
+| 🎛️ Controls         | `LControl`, `LControlAttribution`, `LControlLayers`, `LControlScale`, `LControlZoom`, `LControlFullscreen` |
 
 See [docs/components.md](docs/components.md) for the full props and events reference.
 

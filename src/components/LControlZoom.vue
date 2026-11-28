@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import L from 'leaflet';
+import { ZoomControl, type ZoomControlOptions } from 'leaflet';
 import { PropType } from 'vue';
 import { useLeafletControl } from '../composables/useLeafletControl';
 
 const props = defineProps({
   options: {
-    type: Object as PropType<L.Control.ZoomOptions>,
+    type: Object as PropType<ZoomControlOptions>,
     required: false,
   },
 });
 
-useLeafletControl(() => L.control.zoom(props.options));
+useLeafletControl(() => new ZoomControl(props.options));
 </script>
 
 <template></template>

@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from 'vite-plus/test';
-import L, { type GeoJSON as LeafletGeoJSON, type Layer } from 'leaflet';
+import {
+  type GeoJSON as LeafletGeoJSON,
+  type Layer,
+  GeoJSON,
+  LatLng,
+  Marker,
+} from 'leaflet';
 import { createTrackedGeoJsonOptions, syncGeoJsonFeatures } from './geojson';
 
 const createFeature = (id: string) => ({
@@ -57,7 +63,7 @@ describe('geojson feature sync', () => {
       id: undefined,
       properties: { key: 0 },
     };
-    const layer = L.geoJSON(
+    const layer = new GeoJSON(
       original,
       createTrackedGeoJsonOptions(featureLayers, 'key')
     );
@@ -76,10 +82,10 @@ describe('geojson feature sync', () => {
     );
 
     const current = featureLayers.get(0);
-    expect(current).toBeInstanceOf(L.Marker);
+    expect(current).toBeInstanceOf(Marker);
     expect(current).not.toBe(previous);
     expect(layer.getLayers()).toEqual([current]);
-    expect((current as L.Marker).getLatLng()).toEqual(L.latLng(48, 5));
+    expect((current as Marker).getLatLng()).toEqual(new LatLng(48, 5));
   });
 
   it('falls back to full refresh when feature ids are missing', () => {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import L, { type LayerGroup, type LayerOptions } from 'leaflet';
+import { LayerGroup, type LayerOptions } from 'leaflet';
 import {
   type PropType,
   inject,
@@ -31,7 +31,7 @@ const layerGroupRef = shallowRef<LayerGroup | null>(null);
 provide(LEAFLET_LAYER_PROVIDER, groupProvider);
 
 nextTick(() => {
-  const layerGroup = L.layerGroup(undefined, props.options);
+  const layerGroup = new LayerGroup(undefined, props.options);
   layerGroupRef.value = layerGroup;
   groupProvider.setTarget(layerGroup);
   parentProvider?.addLayer(layerGroup);

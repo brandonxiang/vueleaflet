@@ -21,21 +21,12 @@ const leafletMocks = vi.hoisted(() => ({
   marker: vi.fn(),
   polyline: vi.fn(),
   tileLayer: vi.fn(),
-  mergeOptions: vi.fn(),
 }));
 
 vi.mock('leaflet', () => ({
-  default: {
-    marker: leafletMocks.marker,
-    polyline: leafletMocks.polyline,
-    tileLayer: leafletMocks.tileLayer,
-    Icon: {
-      Default: {
-        prototype: {},
-        mergeOptions: leafletMocks.mergeOptions,
-      },
-    },
-  },
+  Marker: leafletMocks.marker,
+  Polyline: leafletMocks.polyline,
+  TileLayer: leafletMocks.tileLayer,
 }));
 
 const createProvider = (): LeafletLayerProvider => ({
@@ -45,15 +36,21 @@ const createProvider = (): LeafletLayerProvider => ({
 
 describe('existing component lifecycle', () => {
   beforeEach(() => {
-    leafletMocks.marker.mockReturnValue({
-      setLatLng: vi.fn(),
-    });
-    leafletMocks.polyline.mockReturnValue({
-      setLatLngs: vi.fn(),
-    });
-    leafletMocks.tileLayer.mockReturnValue({
-      setUrl: vi.fn(),
-    });
+    leafletMocks.marker.mockImplementation(
+      class {
+        setLatLng = vi.fn();
+      }
+    );
+    leafletMocks.polyline.mockImplementation(
+      class {
+        setLatLngs = vi.fn();
+      }
+    );
+    leafletMocks.tileLayer.mockImplementation(
+      class {
+        setUrl = vi.fn();
+      }
+    );
   });
 
   afterEach(() => {

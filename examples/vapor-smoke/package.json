@@ -7,7 +7,7 @@
     "build": "vite build"
   },
   "dependencies": {
-    "leaflet": "1.9.4",
+    "leaflet": "2.0.0-beta.5",
     "vue": "3.6.0-rc.17"
   },
   "devDependencies": {

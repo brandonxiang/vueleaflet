@@ -59,7 +59,7 @@ function selectArea(area: (typeof areas)[number]) {
   paths.get(area.id)?.setStyle({ fillOpacity: 0.49, weight: 3 });
 }
 
-const options: GeoJSONOptions<(typeof areas)[number]> = {
+const options: GeoJSONOptions = {
   style: (feature) => ({
     color: feature?.properties.color,
     fillOpacity: feature?.id === selected.value.id ? 0.49 : 0.22,
@@ -70,8 +70,8 @@ const options: GeoJSONOptions<(typeof areas)[number]> = {
     const path = layer as Path;
     paths.set(area.id, path);
     path.bindTooltip(area.name, { sticky: true });
-    path.on('mouseover', () => path.setStyle({ fillOpacity: 0.6 }));
-    path.on('mouseout', () =>
+    path.on('pointerover', () => path.setStyle({ fillOpacity: 0.6 }));
+    path.on('pointerout', () =>
       path.setStyle({
         fillOpacity: selected.value.id === area.id ? 0.49 : 0.22,
       })

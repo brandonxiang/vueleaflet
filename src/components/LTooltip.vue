@@ -1,58 +1,28 @@
 <script setup lang="ts">
-import L, { LatLng, LatLngExpression, type TooltipOptions } from 'leaflet';
-
-import {
-  type PropType,
-  onMounted,
-  nextTick,
-  useAttrs,
-  useSlots,
-  inject,
-} from 'vue';
-import { type MarkerProvide } from '../core/Marker';
-import { type MapProvide } from '../core/Map';
-import {
-  MAP_PROVIDE,
-  MARK_PROVIDE,
-  getMapInjectKey,
-  getMarkerInjectKey,
-} from '../utils/injectKey';
-
-const events = [
-  'add',
-  'remove',
-  'popupopen',
-  'popupclose',
-  'tooltipopen',
-  'tooltipclose',
-];
-
-const mapProvide = inject<MapProvide>(MAP_PROVIDE);
-const markerProvide = inject<MarkerProvide>(MARK_PROVIDE);
-
-const mapKey = getMapInjectKey();
-const markerKey = getMarkerInjectKey();
+import { type LatLngExpression, type TooltipOptions, Tooltip } from 'leaflet';
+import type { PropType } from 'vue';
+import { useLeafletDivOverlay } from '../composables/useLeafletDivOverlay';
 
 const props = defineProps({
-  latlng: {
-    type: Object as PropType<LatLngExpression>,
-    required: false,
-  },
-  options: {
-    type: Object as PropType<TooltipOptions>,
-    required: false,
-  },
+  latlng: [Array, Object] as PropType<LatLngExpression>,
+  options: Object as PropType<TooltipOptions>,
 });
 
-nextTick(() => {
-  const tooltip = L.tooltip(props.options);
-  if (props.latlng) {
-    tooltip.setLatLng(props.latlng);
-    mapProvide?.getMap(mapKey)?.addLayer(tooltip);
-  } else {
-    markerProvide?.getMarker(markerKey)?.bindTooltip(tooltip);
+const slotTarget = useLeafletDivOverlay(
+  props,
+  () => new Tooltip(props.options),
+  (marker, tooltip) => {
+    marker.bindTooltip(tooltip);
+    return () => {
+      tooltip.remove();
+      if (marker.getTooltip() === tooltip) marker.unbindTooltip();
+    };
   }
-});
+);
 </script>
 
-<template></template>
+<template>
+  <Teleport v-if="slotTarget && $slots.default" :to="slotTarget">
+    <slot />
+  </Teleport>
+</template>

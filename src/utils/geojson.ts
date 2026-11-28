@@ -1,10 +1,10 @@
-import type { Feature, FeatureCollection, GeoJsonObject } from 'geojson';
+import type { Feature, FeatureCollection, GeoJSON } from 'geojson';
 import type { GeoJSON as LeafletGeoJSON, Layer } from 'leaflet';
 
 type FeatureLayerMap = Map<string | number, Layer>;
 
 const isFeatureCollection = (
-  geojson: GeoJsonObject
+  geojson: GeoJSON
 ): geojson is FeatureCollection => {
   return geojson.type === 'FeatureCollection';
 };
@@ -42,7 +42,7 @@ export const createTrackedGeoJsonOptions = (
 
 export const syncGeoJsonFeatures = (
   layer: LeafletGeoJSON | null,
-  geojson: GeoJsonObject,
+  geojson: GeoJSON,
   featureLayers: FeatureLayerMap,
   featureIdKey: string
 ) => {

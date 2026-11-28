@@ -16,6 +16,7 @@ export { default as LControlAttribution } from './components/LControlAttribution
 export { default as LControlLayers } from './components/LControlLayers.vue';
 export { default as LControlScale } from './components/LControlScale.vue';
 export { default as LControlZoom } from './components/LControlZoom.vue';
+export { default as LControlFullscreen } from './components/LControlFullscreen.vue';
 export { default as LControl } from './components/LControl.vue';
 export { default as LGeojson } from './components/LGeojson.vue';
 export { default as LImageOverlay } from './components/LImageOverlay.vue';

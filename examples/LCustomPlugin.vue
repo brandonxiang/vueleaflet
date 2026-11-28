@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import L from 'leaflet';
+import { ZoomControl, type ZoomControlOptions } from 'leaflet';
 import { PropType, inject, nextTick } from 'vue';
 import { MAP_PROVIDE, getMapInjectKey, type MapProvide } from '../src';
 
@@ -9,13 +9,13 @@ const key = getMapInjectKey();
 
 const props = defineProps({
   options: {
-    type: Object as PropType<L.Control.ZoomOptions>,
+    type: Object as PropType<ZoomControlOptions>,
     required: false,
   },
 });
 
 nextTick(() => {
-  const zoom = L.control.zoom(props.options);
+  const zoom = new ZoomControl(props.options);
   mapProvide?.getMap(key)?.addControl(zoom);
 });
 </script>

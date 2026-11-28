@@ -30,33 +30,26 @@ const leafletMocks = vi.hoisted(() => ({
   videoOverlay: vi.fn(),
   wms: vi.fn(),
   latLngBounds: vi.fn(),
-  controlExtend: vi.fn(),
   domCreate: vi.fn(),
   disableClickPropagation: vi.fn(),
   disableScrollPropagation: vi.fn(),
 }));
 
 vi.mock('leaflet', () => ({
-  default: {
-    layerGroup: leafletMocks.layerGroup,
-    featureGroup: leafletMocks.featureGroup,
-    imageOverlay: leafletMocks.imageOverlay,
-    svgOverlay: leafletMocks.svgOverlay,
-    videoOverlay: leafletMocks.videoOverlay,
-    tileLayer: {
-      wms: leafletMocks.wms,
-    },
-    latLngBounds: leafletMocks.latLngBounds,
-    Control: {
-      extend: leafletMocks.controlExtend,
-    },
-    DomUtil: {
-      create: leafletMocks.domCreate,
-    },
-    DomEvent: {
-      disableClickPropagation: leafletMocks.disableClickPropagation,
-      disableScrollPropagation: leafletMocks.disableScrollPropagation,
-    },
+  LayerGroup: leafletMocks.layerGroup,
+  FeatureGroup: leafletMocks.featureGroup,
+  ImageOverlay: leafletMocks.imageOverlay,
+  SVGOverlay: leafletMocks.svgOverlay,
+  VideoOverlay: leafletMocks.videoOverlay,
+  WMSTileLayer: Object.assign(leafletMocks.wms, {
+    defaultOptions: { opacity: 1 },
+  }),
+  LatLngBounds: leafletMocks.latLngBounds,
+  Control: class {},
+  DomUtil: { create: leafletMocks.domCreate },
+  DomEvent: {
+    disableClickPropagation: leafletMocks.disableClickPropagation,
+    disableScrollPropagation: leafletMocks.disableScrollPropagation,
   },
 }));
 
@@ -69,47 +62,32 @@ const createProvider = (): LeafletLayerProvider => ({
 
 describe('new layer components', () => {
   beforeEach(() => {
-    leafletMocks.layerGroup.mockReturnValue({
-      addLayer: vi.fn(),
-      removeLayer: vi.fn(),
+    class Group {
+      addLayer = vi.fn();
+      removeLayer = vi.fn();
+    }
+    class BoundsOverlay {
+      setBounds = vi.fn();
+    }
+    leafletMocks.layerGroup.mockImplementation(Group);
+    leafletMocks.featureGroup.mockImplementation(Group);
+    leafletMocks.imageOverlay.mockImplementation(
+      class extends BoundsOverlay {
+        setUrl = vi.fn();
+      }
+    );
+    leafletMocks.svgOverlay.mockImplementation(BoundsOverlay);
+    leafletMocks.videoOverlay.mockImplementation(BoundsOverlay);
+    leafletMocks.wms.mockImplementation(
+      class {
+        setUrl = vi.fn();
+        setParams = vi.fn();
+      }
+    );
+    leafletMocks.latLngBounds.mockImplementation(function (bounds) {
+      return bounds;
     });
-    leafletMocks.featureGroup.mockReturnValue({
-      addLayer: vi.fn(),
-      removeLayer: vi.fn(),
-    });
-    leafletMocks.imageOverlay.mockReturnValue({
-      setUrl: vi.fn(),
-      setBounds: vi.fn(),
-    });
-    leafletMocks.svgOverlay.mockReturnValue({
-      setBounds: vi.fn(),
-    });
-    leafletMocks.videoOverlay.mockReturnValue({
-      setBounds: vi.fn(),
-    });
-    leafletMocks.wms.mockReturnValue({
-      setUrl: vi.fn(),
-      setParams: vi.fn(),
-    });
-    leafletMocks.latLngBounds.mockImplementation((bounds) => bounds);
     leafletMocks.domCreate.mockReturnValue(document.createElement('div'));
-    leafletMocks.controlExtend.mockImplementation((definition) => {
-      return class MockControl {
-        options: unknown;
-
-        constructor(options: unknown) {
-          this.options = options;
-        }
-
-        onAdd() {
-          return definition.onAdd();
-        }
-
-        onRemove() {
-          return definition.onRemove();
-        }
-      };
-    });
   });
 
   afterEach(() => {
@@ -258,6 +236,28 @@ describe('new layer components', () => {
     expect(provider.removeLayer).toHaveBeenCalledWith(overlay);
   });
 
+  it('parses trusted SVG markup for the native Leaflet SVG overlay', async () => {
+    const provider = createProvider();
+    const wrapper = mount(LSVGOverlay, {
+      props: {
+        svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" />',
+        bounds: [
+          [0, 0],
+          [1, 1],
+        ],
+      },
+      global: { provide: { [LEAFLET_LAYER_PROVIDER]: provider } },
+    });
+    try {
+      await nextTick();
+      const [svg] = leafletMocks.svgOverlay.mock.calls[0];
+      expect(svg).toBeInstanceOf(SVGSVGElement);
+      expect(svg.getAttribute('viewBox')).toBe('0 0 10 10');
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
   it('updates and removes LTileLayerWMS', async () => {
     const provider = createProvider();
     const wrapper = mount(LTileLayerWMS, {
@@ -283,11 +283,16 @@ describe('new layer components', () => {
       baseUrl: 'https://example.com/wms-next',
       options: {
         layers: 'next',
+        styles: null,
+        opacity: 0.5,
       },
     });
 
     expect(layer.setUrl).toHaveBeenCalledWith('https://example.com/wms-next');
-    expect(layer.setParams).toHaveBeenCalledWith({ layers: 'next' }, false);
+    expect(layer.setParams).toHaveBeenCalledWith({
+      layers: 'next',
+      styles: null,
+    });
 
     wrapper.unmount();
 
@@ -314,7 +319,6 @@ describe('new layer components', () => {
     await nextTick();
 
     expect(provider.addControl).toHaveBeenCalledTimes(1);
-    expect(leafletMocks.controlExtend).toHaveBeenCalledTimes(1);
 
     const control = vi.mocked(provider.addControl).mock.calls[0][0] as {
       onAdd: () => HTMLElement;

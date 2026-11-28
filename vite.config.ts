@@ -23,26 +23,19 @@ export default defineConfig({
     // https://vitest.dev/guide/migration/#clearmocks-is-enabled-by-default
     clearMocks: false,
     environment: 'jsdom',
+    setupFiles: ['tests/setup.ts'],
     include: ['src/**/*.test.ts'],
   },
   build: {
     lib: {
       entry: path.resolve(rootDir, 'src/index.ts'),
-      name: 'vueleaflet',
+      formats: ['es'],
       fileName: (format) => `vueleaflet.${format}.js`,
     },
     rollupOptions: {
       // make sure to externalize deps that shouldn't be bundled
       // into your library
       external: ['vue', 'leaflet'],
-      output: {
-        // Provide global variables to use in the UMD build
-        // for externalized deps
-        globals: {
-          vue: 'Vue',
-          leaflet: 'L',
-        },
-      },
     },
   },
 });

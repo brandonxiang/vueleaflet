@@ -1,10 +1,6 @@
 import { stat } from 'node:fs/promises';
 
-const files = [
-  'dist/index.d.ts',
-  'dist/vueleaflet.es.js',
-  'dist/vueleaflet.umd.js',
-];
+const files = ['dist/index.d.ts', 'dist/vueleaflet.es.js'];
 
 for (const file of files) {
   const info = await stat(file);

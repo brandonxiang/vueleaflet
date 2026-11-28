@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type {
   LatLngTuple,
-  LeafletMouseEvent,
+  LeafletPointerEvent,
   MapOptions,
   Marker,
 } from 'leaflet';
@@ -72,7 +72,7 @@ function point(lat: number, lng: number): LatLngTuple {
   return [Number(lat.toFixed(6)), Number(lng.toFixed(6))];
 }
 
-function chooseCorner(event: LeafletMouseEvent | MouseEvent) {
+function chooseCorner(event: LeafletPointerEvent | MouseEvent) {
   // Ignore the native click: only Leaflet's event includes coordinates.
   if (!('latlng' in event)) return;
   const corner = point(event.latlng.lat, event.latlng.lng);

@@ -36,8 +36,15 @@ export const updateMarkerOptions = (
 ) => {
   if (!marker || !options) return;
 
-  if (options.icon) {
+  if (options.icon && options.icon !== marker.options?.icon) {
     marker.setIcon(options.icon);
+  }
+
+  if (
+    options.rotation !== undefined &&
+    options.rotation !== marker.getRotation()
+  ) {
+    marker.setRotation(options.rotation);
   }
 
   if (options.opacity !== undefined) {

@@ -29,8 +29,8 @@ importers:
   .:
     dependencies:
       leaflet:
-        specifier: ^1.9.4
-        version: 1.9.4
+        specifier: 2.0.0-beta.5
+        version: 2.0.0-beta.5
       vue:
         specifier: 3.6.0-rc.17
         version: 3.6.0-rc.17(typescript@6.0.3)
@@ -38,9 +38,6 @@ importers:
       '@types/geojson':
         specifier: 7946.0.16
         version: 7946.0.16
-      '@types/leaflet':
-        specifier: ^1.9.23
-        version: 1.9.23
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
@@ -660,9 +657,6 @@ packages:
 
   '@types/geojson@7946.0.16':
     resolution: {integrity: sha512-6C8nqWur3j98U6+lXDfTUWIfgvZU+EumvpHKcYjujKH7woYyLj2sUmff0tRhrqM7BohUw7Pz3ZB1jj2gW9Fvmg==}
-
-  '@types/leaflet@1.9.23':
-    resolution: {integrity: sha512-rpvCoR7fQ2I4tFGIDjuyRAXl25e9YiJ9eE7AdJY5aJF8tkgg4ph3fRb9zafM6ZB1YO5LYziZQwh/vW3IOat/+Q==}
 
   '@types/node@26.6.11':
     resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
@@ -1366,8 +1360,8 @@ packages:
   json-with-bigint@3.5.12:
     resolution: {integrity: sha512-uwbF/wSSuOgC7qqlq27Xp5B6a2MHVug3t0idZdTqu0JnlFvgJuH7ju+KAk/J06C7GfhoYy2gnb9wz2INqcne7w==}
 
-  leaflet@1.9.4:
-    resolution: {integrity: sha512-nxS1ynzJOmOlHp+iL3FyWqK89GtNL8U8rvlMOsQdTTssxZwCXh8N2NB3GDQOL+YR3XnWyZAxwQixURb+FA74PA==}
+  leaflet@2.0.0-beta.5:
+    resolution: {integrity: sha512-Uss7RkASrrilTfQcWjej4MaqnoyAZgAk4rT2+gihKjAlqi/axhgdhoRNR99ROMM6ZMZ4WZyvtAuIwQ0VElgu/Q==}
 
   lightningcss-android-arm64@1.33.0:
     resolution: {integrity: sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==}
@@ -2405,10 +2399,6 @@ snapshots:
 
   '@types/geojson@7946.0.16': {}
 
-  '@types/leaflet@1.9.23':
-    dependencies:
-      '@types/geojson': 7946.0.16
-
   '@types/node@26.6.11':
     dependencies:
       undici-types: 8.9.0
@@ -3042,7 +3032,9 @@ snapshots:
 
   json-with-bigint@3.5.12: {}
 
-  leaflet@1.9.4: {}
+  leaflet@2.0.0-beta.5:
+    dependencies:
+      '@types/geojson': 7946.0.16
 
   lightningcss-android-arm64@1.33.0:
     optional: true

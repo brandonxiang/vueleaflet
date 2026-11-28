@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import L, {
+import {
   PolylineOptions,
   LatLngExpression,
   LatLngBoundsExpression,
+  Rectangle,
 } from 'leaflet';
 import { PropType, useAttrs, watch } from 'vue';
 import { useLeafletLayer } from '../composables/useLeafletLayer';
@@ -23,7 +24,7 @@ const props = defineProps({
 });
 
 const rectangleRef = useLeafletLayer(
-  () => L.rectangle(props.latLngBounds, props.options),
+  () => new Rectangle(props.latLngBounds, props.options),
   {
     attrs,
     events: layerEvents,

@@ -1,8 +1,16 @@
 <script setup lang="ts">
-import L, { type WMSOptions, type WMSParams } from 'leaflet';
+import { WMSTileLayer, type WMSTileLayerOptions } from 'leaflet';
 import { type PropType, useAttrs, watch } from 'vue';
 import { useLeafletLayer } from '../composables/useLeafletLayer';
 import { layerEvents } from '../utils/events';
+
+type WMSOptionKeys = Extract<
+  keyof WMSTileLayerOptions,
+  keyof typeof WMSTileLayer.defaultWmsParams
+>;
+type WMSOptions = Omit<WMSTileLayerOptions, WMSOptionKeys> & {
+  [Key in WMSOptionKeys]?: WMSTileLayerOptions[Key] | null;
+} & Record<string, unknown>;
 
 const attrs = useAttrs();
 
@@ -18,7 +26,11 @@ const props = defineProps({
 });
 
 const wmsLayerRef = useLeafletLayer(
-  () => L.tileLayer.wms(props.baseUrl, props.options),
+  () =>
+    new WMSTileLayer(
+      props.baseUrl,
+      (props.options ?? {}) as WMSTileLayerOptions
+    ),
   {
     attrs,
     events: layerEvents,
@@ -36,7 +48,12 @@ watch(
   () => props.options,
   (options) => {
     if (options) {
-      wmsLayerRef.value?.setParams(options as WMSParams, false);
+      const params = Object.fromEntries(
+        Object.entries(options).filter(
+          ([key]) => !(key in WMSTileLayer.defaultOptions)
+        )
+      );
+      wmsLayerRef.value?.setParams(params);
     }
   },
   { deep: true }

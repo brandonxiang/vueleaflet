@@ -1,10 +1,10 @@
-import L from 'leaflet';
+import { LatLngBounds, LatLng } from 'leaflet';
 import { describe, expect, it } from 'vite-plus/test';
 import { toLatLngBounds } from './bounds';
 
 describe('toLatLngBounds', () => {
   it('preserves the identity of an existing Leaflet bounds instance', () => {
-    const bounds = L.latLngBounds([48, 2], [52, 5]);
+    const bounds = new LatLngBounds([48, 2], [52, 5]);
 
     expect(toLatLngBounds(bounds)).toBe(bounds);
   });
@@ -15,7 +15,7 @@ describe('toLatLngBounds', () => {
       [48, 2],
     ]);
 
-    expect(bounds.getSouthWest()).toEqual(L.latLng(48, 2));
-    expect(bounds.getNorthEast()).toEqual(L.latLng(52, 5));
+    expect(bounds.getSouthWest()).toEqual(new LatLng(48, 2));
+    expect(bounds.getNorthEast()).toEqual(new LatLng(52, 5));
   });
 });

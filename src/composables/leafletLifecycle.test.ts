@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import L from 'leaflet';
+import { LayerGroup, ZoomControl, ScaleControl } from 'leaflet';
 import { describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, nextTick, useAttrs } from 'vue';
 import { LEAFLET_LAYER_PROVIDER } from '../core/Layer';
@@ -16,7 +16,7 @@ const createProvider = () => ({
 describe('useLeafletLayer', () => {
   it('creates and registers the layer on the next tick, then removes it on unmount', async () => {
     const provider = createProvider();
-    const leafletLayer = L.layerGroup();
+    const leafletLayer = new LayerGroup();
     const createLayer = vi.fn(() => leafletLayer);
     const Host = defineComponent({
       setup: () => ({ layer: useLeafletLayer(createLayer) }),
@@ -43,7 +43,7 @@ describe('useLeafletLayer', () => {
   });
 
   it('forwards only configured events and stops forwarding after unmount without a provider', async () => {
-    const leafletLayer = L.layerGroup();
+    const leafletLayer = new LayerGroup();
     const onClick = vi.fn();
     const onRemove = vi.fn();
     const Host = defineComponent({
@@ -77,7 +77,7 @@ describe('useLeafletLayer', () => {
 describe('useLeafletControl', () => {
   it('registers a control on the next tick and removes that same control on unmount', async () => {
     const provider = createProvider();
-    const leafletControl = L.control.zoom();
+    const leafletControl = new ZoomControl();
     const Host = defineComponent({
       setup: () => ({ control: useLeafletControl(() => leafletControl) }),
       render: () => null,
@@ -106,7 +106,7 @@ describe('useLeafletControl', () => {
 
   it('creates the control even when the provider only handles layers', async () => {
     const provider = { addLayer: vi.fn(), removeLayer: vi.fn() };
-    const leafletControl = L.control.scale();
+    const leafletControl = new ScaleControl();
     const Host = defineComponent({
       setup: () => ({ control: useLeafletControl(() => leafletControl) }),
       render: () => null,

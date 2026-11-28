@@ -1,31 +1,22 @@
 <script setup lang="ts">
-import L, {
+import {
   type LatLngTuple,
   type LeafletEvent,
-  type MapOptions,
+  DivIcon,
+  type TileLayer,
 } from 'leaflet';
 import { computed, ref } from 'vue';
-import {
-  getMapInjectKey,
-  LMap,
-  LMarker,
-  LPolyline,
-  LPopup,
-  LTileLayer,
-} from '../src';
-import { mapProvide } from '../src/core/Map';
+import { LMap, LMarker, LPolyline, LPopup, LTileLayer } from '../src';
 import ExampleGallery from './ExampleGallery.vue';
 
 const repository = 'https://github.com/brandonxiang/vueleaflet';
 const docs = `${repository}/blob/next/docs/components.md`;
 const mapId = 'london-demo';
-const center: LatLngTuple = [51.508, -0.111];
+const initialCenter: LatLngTuple = [51.508, -0.111];
 const initialZoom = 13;
-const mapOptions: MapOptions = {
-  center,
-  zoom: initialZoom,
-  scrollWheelZoom: false,
-};
+const center = ref<LatLngTuple>([...initialCenter]);
+const zoom = ref(initialZoom);
+const mapOptions = { scrollWheelZoom: false };
 const tileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const tileOptions = {
   attribution:
@@ -53,7 +44,7 @@ const places: { id: string; name: string; point: LatLngTuple }[] = [
     point: route[route.length - 1],
   },
 ];
-const markerIcon = L.divIcon({
+const markerIcon = new DivIcon({
   className: 'demo-pin',
   iconSize: [20, 20],
   iconAnchor: [10, 10],
@@ -61,23 +52,20 @@ const markerIcon = L.divIcon({
 });
 const routeVisible = ref(true);
 const tileError = ref(false);
-const coordinates = ref('51.508° N / 0.111° W');
-
-function updateCoordinates(event: LeafletEvent) {
-  const { lat, lng } = (event.target as L.Map).getCenter();
-  coordinates.value = `${Math.abs(lat).toFixed(3)}° ${lat < 0 ? 'S' : 'N'} / ${Math.abs(lng).toFixed(3)}° ${lng < 0 ? 'W' : 'E'}`;
-}
+const coordinates = computed(() => {
+  const [lat, lng] = center.value;
+  return `${Math.abs(lat).toFixed(3)}° ${lat < 0 ? 'S' : 'N'} / ${Math.abs(lng).toFixed(3)}° ${lng < 0 ? 'W' : 'E'}`;
+});
 
 function watchTiles(event: LeafletEvent) {
-  (event.target as L.TileLayer).once('tileerror', () => {
+  (event.target as TileLayer).once('tileerror', () => {
     tileError.value = true;
   });
 }
 
 function resetMap() {
-  mapProvide
-    .getMap(getMapInjectKey(mapId))
-    ?.setView(center, initialZoom, { animate: false });
+  center.value = [...initialCenter];
+  zoom.value = initialZoom;
 }
 
 const features = [
@@ -207,11 +195,12 @@ async function copy(text: string, target: string) {
         <div class="map-viewport">
           <LMap
             :id="mapId"
+            v-model:center="center"
+            v-model:zoom="zoom"
             :options="mapOptions"
             class="live-map"
             role="region"
             aria-label="Interactive London map"
-            @moveend="updateCoordinates"
           >
             <LTileLayer
               :url-template="tileUrl"

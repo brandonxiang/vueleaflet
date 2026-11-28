@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import L, {
+import {
   type LatLngTuple,
   type LeafletEvent,
   type MapOptions,
+  Rectangle,
+  LayerGroup,
+  type LeafletMap,
 } from 'leaflet';
 import { LControlLayers, LMap, LPolygon, LTileLayer } from '../../src';
 import 'leaflet/dist/leaflet.css';
@@ -31,7 +34,7 @@ function building(
   const title = document.createElement('strong');
   title.textContent = name;
   content.append(title, document.createElement('br'), use);
-  return L.rectangle(
+  return new Rectangle(
     [
       [lat - 0.00018, lng - 0.0003],
       [lat + 0.00018, lng + 0.0003],
@@ -41,7 +44,7 @@ function building(
 }
 
 // The Vue layer control accepts ordinary Leaflet layers and layer groups.
-const teaching = L.layerGroup([
+const teaching = new LayerGroup([
   building(
     'Alder Hall',
     'Teaching · lecture rooms',
@@ -55,7 +58,7 @@ const teaching = L.layerGroup([
     '#175f46'
   ),
 ]);
-const dining = L.layerGroup([
+const dining = new LayerGroup([
   building(
     'Orchard Café',
     'Dining · coffee and snacks',
@@ -69,7 +72,7 @@ const dining = L.layerGroup([
     '#98500f'
   ),
 ]);
-const parking = L.layerGroup([
+const parking = new LayerGroup([
   building(
     'North Lot',
     'Parking · visitor bays',
@@ -89,7 +92,7 @@ let initialized = false;
 function addDefaultLayers(event: LeafletEvent) {
   if (initialized) return;
   initialized = true; // Adding each group will fire another layeradd event.
-  const map = event.target as L.Map;
+  const map = event.target as LeafletMap;
   map.addLayer(teaching).addLayer(dining);
 }
 </script>

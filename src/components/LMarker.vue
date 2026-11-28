@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import L, { type LatLngExpression, type MarkerOptions } from 'leaflet';
+import { type LatLngExpression, type MarkerOptions, Marker } from 'leaflet';
 import {
   type PropType,
   computed,
@@ -10,9 +10,6 @@ import {
   inject,
   useAttrs,
 } from 'vue';
-import defaultIcon from 'leaflet/dist/images/marker-icon.png';
-import defaultIconShadow from 'leaflet/dist/images/marker-shadow.png';
-import defaultIconRetina from 'leaflet/dist/images/marker-icon-2x.png';
 import { markerProvide } from '../core/Marker';
 import { MARK_PROVIDE, getMarkerInjectKey } from '../utils/injectKey';
 import {
@@ -50,7 +47,7 @@ const layerProvider = inject<LeafletLayerProvider | null>(
   null
 );
 const attrs = useAttrs();
-let marker: L.Marker | null = null;
+let marker: Marker | null = null;
 let unbindEvents: (() => void) | undefined;
 
 const markerLatLng = computed(() => props.latlng ?? props.position);
@@ -58,8 +55,7 @@ const markerLatLng = computed(() => props.latlng ?? props.position);
 const createMarker = (latlng: LatLngExpression) => {
   if (marker) return;
 
-  fixImageUrl();
-  marker = L.marker(latlng, props.options);
+  marker = new Marker(latlng, props.options);
   unbindEvents = bindLeafletEventsFromAttrs(marker, attrs, markerEvents);
 
   markerProvide.setMarker(markerKey, marker);
@@ -108,18 +104,6 @@ defineExpose({
   id: props.id,
   category: 'marker',
 });
-
-function fixImageUrl() {
-  //https://github.com/PaulLeCam/react-leaflet/issues/255#issuecomment-261904061
-  // TODO: L.Icon
-  //@ts-ignore
-  delete L.Icon.Default.prototype._getIconUrl;
-  L.Icon.Default.mergeOptions({
-    iconRetinaUrl: defaultIconRetina,
-    iconUrl: defaultIcon,
-    shadowUrl: defaultIconShadow,
-  });
-}
 </script>
 
 <template>

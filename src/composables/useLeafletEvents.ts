@@ -28,6 +28,29 @@ const toVueListenerName = (eventName: string) => {
   return `on${eventName.charAt(0).toUpperCase()}${eventName.slice(1)}`;
 };
 
+// Leaflet 2 renamed mouse events to pointer events. Keep older Vue listeners working.
+const legacyMouseEvents: Record<string, string> = {
+  pointerdown: 'mousedown',
+  pointerup: 'mouseup',
+  pointerover: 'mouseover',
+  pointerout: 'mouseout',
+  pointermove: 'mousemove',
+};
+
+export function excludeLeafletListeners(attrs: Attrs, eventNames: string[]) {
+  const excluded = new Set(
+    eventNames.flatMap((name) => {
+      const legacy = legacyMouseEvents[name];
+      return legacy
+        ? [toVueListenerName(name), toVueListenerName(legacy)]
+        : [toVueListenerName(name)];
+    })
+  );
+  return Object.fromEntries(
+    Object.entries(attrs).filter(([key]) => !excluded.has(key))
+  );
+}
+
 export const bindLeafletEventsFromAttrs = (
   target: Evented,
   attrs: Attrs,
@@ -36,11 +59,17 @@ export const bindLeafletEventsFromAttrs = (
   const events = eventNames.reduce<
     Record<string, LeafletEventHandler | undefined>
   >((result, eventName) => {
-    const listener = attrs[toVueListenerName(eventName)];
+    const legacyName = legacyMouseEvents[eventName];
+    const listeners = new Set(
+      [
+        attrs[toVueListenerName(eventName)],
+        legacyName ? attrs[toVueListenerName(legacyName)] : undefined,
+      ].filter((listener) => typeof listener === 'function')
+    );
 
-    if (typeof listener === 'function') {
+    if (listeners.size) {
       result[eventName] = (event) => {
-        listener(event);
+        for (const listener of listeners) listener(event);
       };
     }
 

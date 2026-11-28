@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import L from 'leaflet';
+import { AttributionControl, type AttributionControlOptions } from 'leaflet';
 import { PropType } from 'vue';
 import { useLeafletControl } from '../composables/useLeafletControl';
 
 const props = defineProps({
   options: {
-    type: Object as PropType<L.Control.AttributionOptions>,
+    type: Object as PropType<AttributionControlOptions>,
     required: false,
   },
 });
 
-useLeafletControl(() => L.control.attribution(props.options));
+useLeafletControl(() => new AttributionControl(props.options));
 </script>
 
 <template></template>

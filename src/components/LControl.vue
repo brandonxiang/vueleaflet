@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import L, { type ControlPosition } from 'leaflet';
+import { type ControlPosition, Control, DomUtil, DomEvent } from 'leaflet';
 import { h, onBeforeUnmount, render, shallowRef, type PropType } from 'vue';
 import { useLeafletControl } from '../composables/useLeafletControl';
 
@@ -18,26 +18,26 @@ const slots = defineSlots<{
 const containerRef = shallowRef<HTMLElement | null>(null);
 
 useLeafletControl(() => {
-  const CustomControl = L.Control.extend({
+  const CustomControl = class extends Control {
     onAdd() {
-      const container = L.DomUtil.create('div', 'vueleaflet-control');
+      const container = DomUtil.create('div', 'vueleaflet-control');
       containerRef.value = container;
-      L.DomEvent.disableClickPropagation(container);
-      L.DomEvent.disableScrollPropagation(container);
+      DomEvent.disableClickPropagation(container);
+      DomEvent.disableScrollPropagation(container);
 
       if (slots.default) {
         render(h('div', undefined, slots.default() as any), container);
       }
 
       return container;
-    },
+    }
     onRemove() {
       if (containerRef.value) {
         render(null, containerRef.value);
         containerRef.value = null;
       }
-    },
-  });
+    }
+  };
 
   return new CustomControl({ position: props.position });
 });

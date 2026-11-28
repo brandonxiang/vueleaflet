@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { LatLngTuple, MapOptions } from 'leaflet';
-import { computed, onBeforeUnmount, ref, watchEffect } from 'vue';
+import { DefaultIcon, type LatLngTuple, type MapOptions } from 'leaflet';
+import { computed, onBeforeUnmount, ref } from 'vue';
 import { LMap, LMarker, LPolyline, LPopup, LTileLayer } from '../../src';
 import 'leaflet/dist/leaflet.css';
 
@@ -13,8 +13,18 @@ const stops: { name: string; point: LatLngTuple }[] = [
 ];
 const line = stops.map((stop) => stop.point);
 const vehicles = [
-  { id: 'bus-12', name: 'Bus 12', offset: 0 },
-  { id: 'bus-27', name: 'Bus 27', offset: 18 },
+  {
+    id: 'bus-12',
+    name: 'Bus 12',
+    offset: 0,
+    icon: new DefaultIcon({ color: '#176447' }),
+  },
+  {
+    id: 'bus-27',
+    name: 'Bus 27',
+    offset: 18,
+    icon: new DefaultIcon({ color: '#92400e' }),
+  },
 ];
 const travelTime = 60;
 const secondsPerLeg = travelTime / (stops.length - 1);
@@ -47,25 +57,11 @@ const buses = computed(() =>
       progress < stops.length - 1
         ? `Next stop: ${stops[leg + 1].name}`
         : 'At the terminus';
-    return { ...vehicle, position, status };
+    const east = (b[1] - a[1]) * Math.cos((a[0] * Math.PI) / 180);
+    const rotation = (Math.atan2(east, b[0] - a[0]) * 180) / Math.PI;
+    return { ...vehicle, position, status, rotation };
   })
 );
-
-// Keep the same DOM node so a popup can update while it is already open.
-const popupNodes = new Map(
-  vehicles.map((vehicle) => [vehicle.id, document.createElement('div')])
-);
-watchEffect(() => {
-  for (const bus of buses.value) {
-    const node = popupNodes.get(bus.id)!;
-    const caption = `${bus.name} · ${bus.status}`;
-    if (node.textContent !== caption) node.textContent = caption;
-  }
-});
-
-function popupContent(id: string) {
-  return popupNodes.get(id);
-}
 
 function tick(now: number) {
   time.value = Math.min(
@@ -119,9 +115,14 @@ onBeforeUnmount(pause);
       :key="bus.id"
       :id="bus.id"
       :position="bus.position"
-      :options="{ title: bus.name, alt: bus.name }"
+      :options="{
+        title: bus.name,
+        alt: bus.name,
+        icon: bus.icon,
+        rotation: bus.rotation,
+      }"
     >
-      <LPopup :options="{ content: popupContent(bus.id) }" />
+      <LPopup>{{ bus.name }} · {{ bus.status }}</LPopup>
     </LMarker>
   </LMap>
   <div class="demo-controls">

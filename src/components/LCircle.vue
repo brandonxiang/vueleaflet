@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import L, { CircleOptions, LatLngExpression } from 'leaflet';
+import { CircleOptions, LatLngExpression, Circle } from 'leaflet';
 import { PropType, useAttrs, watch } from 'vue';
 import { useLeafletLayer } from '../composables/useLeafletLayer';
 import { layerEvents } from '../utils/events';
@@ -18,7 +18,7 @@ const props = defineProps({
   },
 });
 const circleRef = useLeafletLayer(
-  () => L.circle(props.latlng, props.options ?? {}),
+  () => new Circle(props.latlng, props.options ?? {}),
   {
     attrs,
     events: layerEvents,

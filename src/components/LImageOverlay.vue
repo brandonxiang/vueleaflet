@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import L, {
+import {
   type ImageOverlayOptions,
   type LatLngBoundsExpression,
+  ImageOverlay,
 } from 'leaflet';
 import { type PropType, useAttrs, watch } from 'vue';
 import { useLeafletLayer } from '../composables/useLeafletLayer';
@@ -26,7 +27,7 @@ const props = defineProps({
 });
 
 const imageOverlayRef = useLeafletLayer(
-  () => L.imageOverlay(props.url, props.bounds, props.options),
+  () => new ImageOverlay(props.url, props.bounds, props.options),
   {
     attrs,
     events: layerEvents,

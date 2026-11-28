@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import L, { GeoJSONOptions } from 'leaflet';
-import type { GeoJsonObject } from 'geojson';
+import { GeoJSONOptions, GeoJSON } from 'leaflet';
+import type { GeoJSON as GeoJSONData } from 'geojson';
 import { PropType, useAttrs, watch } from 'vue';
 import { useLeafletLayer } from '../composables/useLeafletLayer';
 import { layerEvents } from '../utils/events';
@@ -14,7 +14,7 @@ const featureLayers = new Map();
 
 const props = defineProps({
   geojson: {
-    type: Object as PropType<GeoJsonObject>,
+    type: Object as PropType<GeoJSONData>,
     required: true,
   },
   options: {
@@ -30,7 +30,7 @@ const props = defineProps({
 
 const geojsonRef = useLeafletLayer(
   () => {
-    const geojsonLayer = L.geoJSON(undefined, {
+    const geojsonLayer = new GeoJSON(undefined, {
       ...props.options,
       ...createTrackedGeoJsonOptions(
         featureLayers,

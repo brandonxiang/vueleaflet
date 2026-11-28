@@ -1,6 +1,6 @@
 # Experimental Vue Vapor compatibility check
 
-This standalone app uses **Vue 3.6.0-rc.17**, matching the main project. `App.vue` is compiled as a Vapor
+This standalone app uses **Vue 3.6.0-rc.17** and **Leaflet 2.0.0-beta.5**, matching the main project. `App.vue` is compiled as a Vapor
 component (`<script setup vapor>`), and `main.js` creates a Vapor app with
 `vaporInteropPlugin`. The map components come from the normal, prebuilt
 `vueleaflet` ES module and still use the Virtual DOM.

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type {
-  LeafletMouseEvent,
+  LeafletPointerEvent,
   MapOptions,
   Marker,
   LatLngTuple,
@@ -37,7 +37,7 @@ function moveFromMarker(event: { target: Marker }) {
   position.value = [lat, lng];
 }
 
-function moveFromMap(event: LeafletMouseEvent | MouseEvent) {
+function moveFromMap(event: LeafletPointerEvent | MouseEvent) {
   // LMap can forward the native DOM click as well as Leaflet's map event.
   if (!('latlng' in event)) return;
   position.value = [event.latlng.lat, event.latlng.lng];
