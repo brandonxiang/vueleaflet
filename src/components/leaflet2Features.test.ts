@@ -8,7 +8,7 @@ import {
   WMSTileLayer,
 } from 'leaflet';
 import { describe, expect, it, vi } from 'vite-plus/test';
-import { defineComponent, nextTick, ref, toRaw } from 'vue';
+import { defineComponent, nextTick, ref, shallowRef, toRaw } from 'vue';
 import { mapProvide } from '../core/Map';
 import { markerProvide } from '../core/Marker';
 import { LControlFullscreen, LMap, LMarker, LTileLayerWMS } from '../index';
@@ -22,9 +22,9 @@ async function settle() {
 }
 
 describe('Leaflet 2 features', () => {
-  it('reactively rotates and clears a marker with a colored built-in SVG icon', async () => {
+  it('reactively rotates a marker and replaces its colored built-in SVG icon', async () => {
     const rotation = ref<number | null>(0);
-    const icon = new DefaultIcon({ color: 'crimson' });
+    const icon = shallowRef(new DefaultIcon({ color: 'crimson' }));
     const Host = defineComponent({
       components: { LMap, LMarker },
       setup: () => ({ view, icon, rotation }),
@@ -41,6 +41,10 @@ describe('Leaflet 2 features', () => {
         /^data:image\/svg\+xml/
       );
       expect(marker.getElement()?.getAttribute('src')).toContain('crimson');
+      icon.value = new DefaultIcon({ color: 'teal' });
+      await nextTick();
+      expect(marker.getElement()?.getAttribute('src')).toContain('teal');
+      expect(marker.getElement()?.getAttribute('src')).not.toContain('crimson');
       rotation.value = 90;
       await nextTick();
       expect(marker.getRotation()).toBe(90);

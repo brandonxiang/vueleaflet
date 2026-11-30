@@ -272,7 +272,11 @@ async function copy(code: string, id: string) {
               <a
                 v-if="component.demo"
                 :href="localizedHref(`/?demo=${component.demo}#examples`)"
-                >{{ t('Open interactive example', '打开交互示例') }}
+                >{{
+                  component.demoLabel
+                    ? t(...component.demoLabel)
+                    : t('Open interactive example', '打开交互示例')
+                }}
                 <span aria-hidden="true">↗</span></a
               >
             </article>

@@ -106,7 +106,32 @@ The marker is created when either position prop becomes available. When both are
 
 `LMarker` forwards the [shared layer events](#shared-layer-events) plus `@dragstart`, `@drag`, `@dragend`, `@movestart`, and `@move`. Nest an `LPopup` or `LTooltip` in its default slot. Template refs expose `id` and `category: 'marker'`, not the native instance; see [Extension API](#extension-api).
 
-Use `options.rotation` for an angle in degrees, or set it to `null` to clear rotation. Both rotation and replacing `options.icon` update reactively. Use `new DefaultIcon({ color: 'crimson' })` from Leaflet to tint the built-in SVG pin. `@dragstart` and `@movestart` include `originalEvent` when initiated by user input.
+Use `options.rotation` for an angle in degrees, or set it to `null` to clear rotation. `@dragstart` and `@movestart` include `originalEvent` when initiated by user input.
+
+#### Color the built-in pin
+
+Leaflet 2’s [`DefaultIcon`](https://leafletjs.com/reference.html#defaulticon) uses an inline SVG, so you can set a color without providing an image. Place this marker inside `LMap`:
+
+```vue
+<script setup lang="ts">
+import { DefaultIcon } from 'leaflet';
+import { LMarker } from 'vueleaflet';
+
+const pin = new DefaultIcon({ color: 'crimson' });
+</script>
+
+<template>
+  <LMarker
+    id="colored-pin"
+    :latlng="[51.505, -0.09]"
+    :options="{ icon: pin }"
+  />
+</template>
+```
+
+To change the color later, replace `options.icon` with a new `DefaultIcon` instance rather than mutating the existing icon. See both colors in the [bus playback demo](https://vueleaflet.brandonxiang.top/?demo=bus#examples). For custom images or HTML, see [`LIcon` and `LDivIcon`](#licon-and-ldivicon).
+
+#### Dynamic marker lists
 
 Dynamic marker lists can start empty and add markers later:
 

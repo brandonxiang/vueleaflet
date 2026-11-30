@@ -20,6 +20,7 @@ type Component = {
   exposed?: Text;
   slot?: Text;
   demo?: string;
+  demoLabel?: Text;
 };
 type Section = { id: string; title: Text; components: Component[] };
 
@@ -233,8 +234,8 @@ export const sections: Section[] = [
       {
         names: ['LMarker'],
         description: [
-          'The marker is created when either latlng or position becomes available; latlng takes precedence. Set options.rotation in degrees or pass null to clear it. Leaflet 2’s DefaultIcon accepts a color option.',
-          '提供 latlng 或 position 后创建标记；两者同时传入时以 latlng 为准。options.rotation 以度为单位，传入 null 可清除旋转。Leaflet 2 的 DefaultIcon 支持 color 选项。',
+          'The marker is created when either latlng or position becomes available; latlng takes precedence. Set options.rotation in degrees or pass null to clear it.',
+          '提供 latlng 或 position 后创建标记；两者同时传入时以 latlng 为准。options.rotation 以度为单位，传入 null 可清除旋转。',
         ],
         props: [
           [
@@ -262,8 +263,8 @@ export const sections: Section[] = [
             ],
           ],
           options('MarkerOptions', [
-            'Icon, opacity, zIndexOffset, draggable, and rotation update reactively.',
-            'icon、opacity、zIndexOffset、draggable 和 rotation 可响应式更新。',
+            "Icon, opacity, zIndexOffset, draggable, and rotation update reactively. Import DefaultIcon from leaflet and pass new DefaultIcon({ color: 'crimson' }) as options.icon to recolor the built-in SVG pin without an image file. To change color later, replace the icon instance.",
+            "icon、opacity、zIndexOffset、draggable 和 rotation 可响应式更新。从 leaflet 导入 DefaultIcon，将 new DefaultIcon({ color: 'crimson' }) 传给 options.icon，即可给内置 SVG 图钉换色，无需图片文件。之后需要换色时，请替换图标实例。",
           ]),
         ],
         events: markerEvents,
@@ -273,6 +274,10 @@ export const sections: Section[] = [
         ],
         slot: ['Nest an LPopup or LTooltip.', '可嵌套 LPopup 或 LTooltip。'],
         demo: 'bus',
+        demoLabel: [
+          'See colored pins in the bus playback demo',
+          '在公交回放示例中查看彩色图钉',
+        ],
       },
       {
         names: ['LPopup'],
