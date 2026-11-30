@@ -845,10 +845,10 @@ h2 {
 }
 .code-card {
   min-width: 0;
-  background: #142b22;
-  color: #e0f3df;
+  background: var(--code-bg);
+  color: var(--code-text);
   border-radius: 11px;
-  border: 1px solid #203e31;
+  border: 1px solid var(--code-border);
 }
 .code-header {
   display: flex;
@@ -856,8 +856,8 @@ h2 {
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
-  border-bottom: 1px solid #416353;
-  color: #c7e4cf;
+  border-bottom: 1px solid var(--code-border);
+  color: var(--code-text);
   font: 0.77rem/1.5 var(--mono);
 }
 .code-header > span {
@@ -865,12 +865,12 @@ h2 {
   overflow-wrap: anywhere;
 }
 .code-header button {
-  background: #253e32;
-  color: #f1f8ec;
-  border-color: #526e5f;
+  background: var(--code-button);
+  color: var(--code-text);
+  border-color: var(--code-border);
 }
 .code-header button:hover {
-  background: #335444;
+  background: var(--code-button-hover);
 }
 .code-card pre {
   margin: 0;

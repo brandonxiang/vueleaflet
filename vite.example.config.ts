@@ -25,6 +25,7 @@ export default defineConfig({
       input: {
         main: resolve(rootDir, 'index.html'),
         docs: resolve(rootDir, 'docs/index.html'),
+        changelog: resolve(rootDir, 'changelog/index.html'),
         vapor: resolve(rootDir, 'vapor/index.html'),
       },
     },

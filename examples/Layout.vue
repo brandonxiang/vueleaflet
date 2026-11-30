@@ -7,6 +7,7 @@ import {
 } from 'leaflet';
 import { computed, ref } from 'vue';
 import { LMap, LMarker, LPolyline, LPopup, LTileLayer } from '../src';
+import CodeSnippet from './CodeSnippet.vue';
 import ExampleGallery from './ExampleGallery.vue';
 import SitePreferences from './SitePreferences.vue';
 import { exampleCode, installCommand } from './quick-start';
@@ -394,10 +395,11 @@ async function copy(text: string, target: string) {
             {{ copyLabel }}
           </button>
         </div>
-        <pre
-          tabindex="0"
-          :aria-label="t('Vue map example', 'Vue 地图示例代码')"
-        ><code>{{ exampleCode }}</code></pre>
+        <CodeSnippet
+          :source="exampleCode"
+          language="vue"
+          :label="t('Vue map example', 'Vue 地图示例代码')"
+        />
         <p v-if="failedTarget === 'example'" class="copy-error">
           {{ copyStatus }}
         </p>
@@ -416,6 +418,9 @@ async function copy(text: string, target: string) {
         {{ t('Open source under the MIT license.', '基于 MIT 许可证开源。') }}
       </p>
       <nav :aria-label="t('Project links', '项目链接')">
+        <a :href="localizedHref('/changelog/')">{{
+          t('Changelog', '更新日志')
+        }}</a>
         <a :href="repository">GitHub ↗</a
         ><a href="https://www.npmjs.com/package/vueleaflet">npm ↗</a
         ><a href="https://leafletjs.com/">Leaflet ↗</a>

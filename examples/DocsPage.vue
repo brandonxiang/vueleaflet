@@ -2,14 +2,21 @@
 import { ref } from 'vue';
 import { dependencies } from '../package.json';
 import { sections } from './api-reference';
+import CodeSnippet from './CodeSnippet.vue';
+import type { CodeLanguage } from './highlight-code';
 import SitePreferences from './SitePreferences.vue';
 import { exampleCode, installCommand } from './quick-start';
 import { localizedHref, t } from './site-locale';
 
 const repository = 'https://github.com/brandonxiang/vueleaflet';
-const snippets = [
-  { id: 'install', label: 'Terminal', code: installCommand },
-  { id: 'example', label: 'App.vue', code: exampleCode },
+const snippets: {
+  id: string;
+  label: string;
+  code: string;
+  language: CodeLanguage;
+}[] = [
+  { id: 'install', label: 'Terminal', code: installCommand, language: 'bash' },
+  { id: 'example', label: 'App.vue', code: exampleCode, language: 'vue' },
 ];
 const copied = ref('');
 const failed = ref(false);
@@ -110,7 +117,11 @@ async function copy(code: string, id: string) {
                 }}
               </button>
             </div>
-            <pre tabindex="0"><code>{{ snippet.code }}</code></pre>
+            <CodeSnippet
+              :source="snippet.code"
+              :language="snippet.language"
+              :label="`${snippet.label} · ${t('Source code', '源码')}`"
+            />
           </div>
           <p role="status" :class="{ 'sr-only': !failed }">
             {{
@@ -131,7 +142,7 @@ async function copy(code: string, id: string) {
           </h2>
           <div class="docs-versions">
             <article>
-              <h3>{{ t('Published on npm', 'npm 已发布版') }}</h3>
+              <h3>{{ t('Stable release (latest)', '稳定版（latest）') }}</h3>
               <p><code>vueleaflet@3.0.3</code> · <code>Leaflet 1.9.x</code></p>
               <p>
                 {{
@@ -143,7 +154,7 @@ async function copy(code: string, id: string) {
               </p>
             </article>
             <article>
-              <h3>{{ t('Preview on next', 'next 分支预览版') }}</h3>
+              <h3>{{ t('Beta release (next)', '预览版（next）') }}</h3>
               <p>
                 <code>Leaflet {{ dependencies.leaflet }}</code> ·
                 <code>Vue {{ dependencies.vue }}</code>
@@ -151,8 +162,8 @@ async function copy(code: string, id: string) {
               <p>
                 {{
                   t(
-                    'The interactive gallery and API reference below track next, not the npm release. Build from this branch to use Leaflet 2 features.',
-                    '交互示例和下方 API 参考对应 next 分支，不是 npm 发布版。要使用 Leaflet 2 能力，请从该分支构建。'
+                    'Install vueleaflet@next to try the Leaflet 2 beta. The interactive gallery and API reference track the next branch and may include newer changes.',
+                    '安装 vueleaflet@next 可试用 Leaflet 2 预览版。交互示例和 API 参考跟随 next 分支，可能包含尚未发布的改动。'
                   )
                 }}
               </p>
@@ -167,6 +178,10 @@ async function copy(code: string, id: string) {
             }}
           </p>
           <p>
+            <a :href="localizedHref('/changelog/')">{{
+              t('Read the changelog', '查看更新日志')
+            }}</a>
+            ·
             <a :href="`${repository}/tree/next`">{{
               t('View the next branch', '查看 next 分支')
             }}</a>

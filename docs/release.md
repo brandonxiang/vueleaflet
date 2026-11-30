@@ -1,6 +1,6 @@
 # Release Workflow
 
-Use the [changelog](../CHANGELOG.md) as the source of truth for release notes. The package currently ships an ESM bundle and TypeScript declarations; it does not ship CommonJS or UMD builds.
+Use the [changelog](../CHANGELOG.md) as the source of truth for release notes. Keep the [Simplified Chinese translation](changelog.zh-CN.md) in sync; the website renders both Markdown files directly. The package currently ships an ESM bundle and TypeScript declarations; it does not ship CommonJS or UMD builds.
 
 ## Before a release
 

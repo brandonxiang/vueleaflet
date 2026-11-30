@@ -1,0 +1,54 @@
+.changelog-page {
+  padding-block: clamp(36px, 7vw, 80px);
+}
+.release-notes {
+  max-width: 78ch;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.release-notes h1 {
+  margin-block: 0 16px;
+  font-size: clamp(2.75rem, 7vw, 5.2rem);
+}
+.release-notes h1 + p {
+  color: var(--muted);
+}
+.release-notes h2 {
+  margin-block: 36px 14px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  font: 750 clamp(1.25rem, 3vw, 1.8rem) / 1.25 var(--mono);
+  letter-spacing: -0.025em;
+  scroll-margin-top: 16px;
+}
+.release-notes h3 {
+  margin-block: 20px 4px;
+  font-size: 1.05rem;
+}
+.release-notes a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.release-notes ul {
+  padding-inline-start: 1.3rem;
+  margin-block: 4px 12px;
+}
+.release-notes li + li {
+  margin-top: 5px;
+}
+.release-notes :not(pre) > code {
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+  background: var(--soft);
+  font-size: 0.88em;
+}
+.release-notes pre {
+  padding: 12px;
+  overflow: auto;
+  border-radius: 6px;
+  background: var(--soft);
+}
+.release-notes p + p {
+  margin-top: 12px;
+}

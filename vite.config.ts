@@ -24,7 +24,7 @@ export default defineConfig({
     clearMocks: false,
     environment: 'jsdom',
     setupFiles: ['tests/setup.ts'],
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'examples/**/*.test.ts'],
   },
   build: {
     lib: {

@@ -131,6 +131,7 @@ See [docs/components.md](docs/components.md) for the full props and events refer
 Start with the [documentation index](docs/README.md) for guides, the roadmap, and maintainer workflows.
 
 - [Component reference](docs/components.md)
+- [Changelog](CHANGELOG.md)
 - [Interactive examples](https://vueleaflet.brandonxiang.top/#examples)
 - [Experimental Vue Vapor compatibility check](examples/vapor-smoke/README.md)
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import CodeSnippet from './CodeSnippet.vue';
 import { locale, localizedHref, t, translateLeaflet } from './site-locale';
 import GeoJsonZones from './demos/GeoJsonZones.vue';
 import geoJsonSource from './demos/GeoJsonZones.vue?raw';
@@ -315,12 +316,11 @@ async function copySource() {
               }}
             </button>
           </div>
-          <pre
-            tabindex="0"
-            :aria-label="
-              t(`${example.file} source code`, `${example.file} 源码`)
-            "
-          ><code>{{ source }}</code></pre>
+          <CodeSnippet
+            :source="source"
+            language="vue"
+            :label="t(`${example.file} source code`, `${example.file} 源码`)"
+          />
           <p v-if="copyState === 'failed'" class="copy-error">
             {{ copyStatus }}
           </p>

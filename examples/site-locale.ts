@@ -1,7 +1,7 @@
 import { ref, watchEffect } from 'vue';
 
 export type SiteLocale = 'en' | 'zh-CN';
-type SitePage = 'home' | 'docs' | 'vapor';
+type SitePage = 'home' | 'docs' | 'vapor' | 'changelog';
 const storageKey = 'vueleaflet.locale';
 
 function parseLocale(value: string | null): SiteLocale | undefined {
@@ -52,6 +52,10 @@ const descriptions = {
     'Get started with vueleaflet, check version compatibility, and look up component props, events, and slots.',
     '快速上手 vueleaflet，了解版本兼容性，查阅组件属性、事件和插槽。',
   ],
+  changelog: [
+    'Release notes, breaking changes, and website updates for vueleaflet.',
+    '查看 vueleaflet 的版本说明、破坏性变更和官网更新。',
+  ],
   vapor: [
     'Try regular vueleaflet components inside a Vue Vapor app using Vue’s interoperability plugin.',
     '通过 Vue 的互操作插件，在 Vue Vapor 应用中体验常规 vueleaflet 组件。',
@@ -61,6 +65,7 @@ const descriptions = {
 const titles = {
   home: ['vueleaflet — Build maps the Vue way', 'vueleaflet — 用 Vue 构建地图'],
   docs: ['Documentation | vueleaflet', '使用文档 | vueleaflet'],
+  changelog: ['Changelog | vueleaflet', '更新日志 | vueleaflet'],
   vapor: [
     'Vue Vapor compatibility demo | vueleaflet',
     'Vue Vapor 兼容性示例 | vueleaflet',
