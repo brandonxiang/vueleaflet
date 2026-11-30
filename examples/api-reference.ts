@@ -1,3 +1,5 @@
+import { layerEvents, mapEvents, markerEvents } from '../src/utils/events';
+
 type Text = [english: string, chinese: string];
 type ApiProp = [
   name: string,
@@ -10,6 +12,7 @@ type Component = {
   description: Text;
   props?: ApiProp[];
   events?: string[];
+  exposed?: Text;
   slot?: Text;
   demo?: string;
 };
@@ -31,7 +34,6 @@ const latlng: ApiProp = [
   true,
   ['Reactive position.', '可响应式更新的位置。'],
 ];
-const layerEvents = ['click', 'add', 'remove', 'popupopen', 'tooltipopen'];
 const pathOptions = options('PolylineOptions', [
   'Style updates reactively.',
   '样式可响应式更新。',
@@ -95,23 +97,15 @@ export const sections: Section[] = [
             ],
           ],
         ],
-        events: [
-          'click',
-          'pointermove',
-          'movestart',
-          'move',
-          'moveend',
-          'zoomstart',
-          'zoom',
-          'zoomend',
-          'layeradd',
-          'layerremove',
-          'enterfullscreen',
-          'exitfullscreen',
-          'update:center',
-          'update:zoom',
+        events: [...mapEvents, 'update:center', 'update:zoom'],
+        exposed: [
+          'The template ref exposes id and category ("map"), not the Leaflet map itself.',
+          '模板 ref 暴露 id 和 category（"map"），而不是 Leaflet 地图实例。',
         ],
-        slot: childLayers,
+        slot: [
+          'Place layers, panes, and controls inside the map.',
+          '在默认插槽中放置图层、窗格和控件。',
+        ],
         demo: 'view-sync',
       },
       {
@@ -121,10 +115,36 @@ export const sections: Section[] = [
           '创建命名窗格来控制图层堆叠顺序。将图层的 options.pane 设为相同名称。',
         ],
         props: [
-          ['name', 'string', true, ['Pane name.', '窗格名称。']],
-          ['zIndex', 'number', false, ['Stacking order.', '堆叠顺序。']],
-          ['className', 'string', false, ['CSS class.', 'CSS 类名。']],
-          ['style', 'CSSProperties', false, ['Inline style.', '内联样式。']],
+          [
+            'name',
+            'string',
+            true,
+            ['Pane name at creation.', '创建时使用的窗格名称。'],
+          ],
+          [
+            'zIndex',
+            'number',
+            false,
+            ['Reactive stacking order.', '可响应式更新的堆叠顺序。'],
+          ],
+          [
+            'className',
+            'string',
+            false,
+            [
+              'Replaces the pane’s classes when non-empty.',
+              '非空时会替换窗格的 CSS 类，可响应式更新。',
+            ],
+          ],
+          [
+            'style',
+            'CSSProperties',
+            false,
+            [
+              'Reactive inline styles. Omitted keys do not clear previously applied styles.',
+              '可响应式更新的内联样式。省略属性不会清除此前应用的样式。',
+            ],
+          ],
         ],
       },
     ],
@@ -139,15 +159,17 @@ export const sections: Section[] = [
           'Treat multiple layers as a group. Child layers are added to the group instead of directly to the map.',
           '将多个图层组合在一起。子图层会添加到组中，而不是直接添加到地图。',
         ],
+        props: [options('LayerOptions')],
         slot: childLayers,
         demo: 'coffee',
       },
       {
         names: ['LFeatureGroup'],
         description: [
-          'Group layers when you need shared events or bounds.',
-          '将需要共享事件或计算整体范围的图层分组。',
+          'Use Leaflet’s FeatureGroup for aggregated bounds or native event propagation. This wrapper does not forward group events to Vue listeners; listen on the child layers or use the native Leaflet layer.',
+          '使用 Leaflet 的 FeatureGroup 汇总范围或传播原生事件。此组件不会将组事件转发给 Vue 监听器；请监听子图层，或使用原生 Leaflet 图层。',
         ],
+        props: [options('LayerOptions')],
         slot: childLayers,
       },
     ],
@@ -190,8 +212,8 @@ export const sections: Section[] = [
             ['Reactive WMS endpoint.', '可响应式更新的 WMS 服务地址。'],
           ],
           options('WMSOptions', [
-            'WMS parameters can update reactively.',
-            'WMS 参数可响应式更新。',
+            'WMS request parameters update reactively; inherited tile-layer options are initialization-only. Pass null or undefined explicitly to clear a parameter; dropping the key alone does not clear it.',
+            'WMS 请求参数可响应式更新；继承的瓦片图层选项仅在初始化时生效。清除参数时请显式传入 null 或 undefined，仅删除键不会清除旧值。',
           ]),
         ],
         events: layerEvents,
@@ -206,8 +228,8 @@ export const sections: Section[] = [
       {
         names: ['LMarker'],
         description: [
-          'Pass latlng or its alias position. Set rotation to an angle in degrees or null to clear it. Leaflet 2’s DefaultIcon accepts a color option.',
-          '传入 latlng 或其别名 position。rotation 以度为单位，传入 null 可清除旋转。Leaflet 2 的 DefaultIcon 支持 color 选项。',
+          'The marker is created when either latlng or position becomes available; latlng takes precedence. Set options.rotation in degrees or pass null to clear it. Leaflet 2’s DefaultIcon accepts a color option.',
+          '提供 latlng 或 position 后创建标记；两者同时传入时以 latlng 为准。options.rotation 以度为单位，传入 null 可清除旋转。Leaflet 2 的 DefaultIcon 支持 color 选项。',
         ],
         props: [
           [
@@ -220,12 +242,18 @@ export const sections: Section[] = [
             ],
           ],
           [
-            'latlng / position',
+            'latlng',
             'LatLngExpression',
-            true,
+            false,
+            ['Preferred reactive position.', '优先使用的响应式位置。'],
+          ],
+          [
+            'position',
+            'LatLngExpression',
+            false,
             [
-              'Provide either prop. Position updates reactively.',
-              '提供其中一个即可，位置可响应式更新。',
+              'Reactive fallback when latlng is not set.',
+              '未传入 latlng 时使用的响应式备用位置。',
             ],
           ],
           options('MarkerOptions', [
@@ -233,22 +261,19 @@ export const sections: Section[] = [
             'icon、opacity、zIndexOffset、draggable 和 rotation 可响应式更新。',
           ]),
         ],
-        events: [
-          'click',
-          'dragstart',
-          'drag',
-          'dragend',
-          'move',
-          'popupopen',
-          'tooltipopen',
+        events: markerEvents,
+        exposed: [
+          'The template ref exposes id and category ("marker"), not the Leaflet marker itself.',
+          '模板 ref 暴露 id 和 category（"marker"），而不是 Leaflet 标记实例。',
         ],
+        slot: ['Nest an LPopup or LTooltip.', '可嵌套 LPopup 或 LTooltip。'],
         demo: 'bus',
       },
       {
         names: ['LPopup'],
         description: [
-          'Add a popup to a marker or place one at a standalone position.',
-          '为标记添加弹窗，或在指定位置独立显示弹窗。',
+          'Add a popup to a marker or place one at a standalone position. Listen for popupopen and popupclose on the enclosing marker, not on LPopup.',
+          '为标记添加弹窗，或在指定位置独立显示弹窗。嵌套弹窗的 popupopen 和 popupclose 应在外层标记上监听，而不是在 LPopup 上。',
         ],
         props: [
           position,
@@ -263,8 +288,8 @@ export const sections: Section[] = [
       {
         names: ['LTooltip'],
         description: [
-          'Label a marker or a standalone map position.',
-          '为标记或独立地图坐标添加提示。',
+          'Label a marker or a standalone map position. Listen for tooltipopen and tooltipclose on the enclosing marker, not on LTooltip.',
+          '为标记或独立地图坐标添加提示。嵌套提示的 tooltipopen 和 tooltipclose 应在外层标记上监听，而不是在 LTooltip 上。',
         ],
         props: [
           position,
@@ -306,7 +331,10 @@ export const sections: Section[] = [
             'url',
             'string | string[]',
             true,
-            ['Video URL or fallback URLs.', '视频 URL 或备选 URL 列表。'],
+            [
+              'Initial video URL or fallback URLs. To replace the video, remount the component.',
+              '初始视频 URL 或备选 URL 列表。要替换视频，请重新挂载组件。',
+            ],
           ],
           bounds,
           options('VideoOverlayOptions'),
@@ -325,8 +353,8 @@ export const sections: Section[] = [
             'SVGElement | string',
             true,
             [
-              'SVG element or SVG XML with a namespace.',
-              'SVG 元素或声明了命名空间的 SVG XML。',
+              'Initial SVG element or SVG XML with a namespace. To replace it, remount the component.',
+              '初始 SVG 元素或声明了命名空间的 SVG XML。要替换它，请重新挂载组件。',
             ],
           ],
           bounds,
@@ -445,8 +473,8 @@ export const sections: Section[] = [
             'string',
             false,
             [
-              'Fallback property when Feature.id is absent. Defaults to id.',
-              '没有 Feature.id 时采用的属性名，默认为 id。',
+              'Initial fallback property when Feature.id is absent. Defaults to id.',
+              '创建时配置：没有 Feature.id 时采用的属性名，默认为 id。',
             ],
           ],
         ],
@@ -471,14 +499,14 @@ export const sections: Section[] = [
             'ControlPosition',
             false,
             [
-              'Control position. Defaults to topright.',
-              '控件位置，默认为 topright。',
+              'Position at creation. Defaults to topright.',
+              '创建时使用的位置，默认为 topright。',
             ],
           ],
         ],
         slot: [
-          'Put custom controls in the default slot.',
-          '在默认插槽中放置自定义控件。',
+          'The default slot is rendered when the control is added. For reactive UI, put it in a child component rendered by the slot.',
+          '默认插槽在添加控件时渲染。如需响应式界面，请把界面逻辑放进插槽渲染的子组件。',
         ],
         demo: 'history',
       },
@@ -493,7 +521,27 @@ export const sections: Section[] = [
           'Switch base layers or overlays. Leaflet 2 supports options.title for the collapsed toggle.',
           '切换底图或叠加图层。Leaflet 2 可用 options.title 设置折叠按钮标题。',
         ],
-        props: [options('LayersControlOptions')],
+        props: [
+          [
+            'baseLayers',
+            'Record<string, Layer>',
+            false,
+            [
+              'Base layers keyed by display label. The user can select one. Read at creation.',
+              '以显示名称为键的底图集合，可单选。仅在创建时读取。',
+            ],
+          ],
+          [
+            'overlays',
+            'Record<string, Layer>',
+            false,
+            [
+              'Overlay layers keyed by display label. Each can be toggled independently. Read at creation.',
+              '以显示名称为键的叠加图层集合，可分别开关。仅在创建时读取。',
+            ],
+          ],
+          options('LayersControlOptions'),
+        ],
         demo: 'campus',
       },
       {

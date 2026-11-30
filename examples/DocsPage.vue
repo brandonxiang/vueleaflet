@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { dependencies } from '../package.json';
+import { extensionApi, extensionExample } from './api-extensions';
 import { sections } from './api-reference';
 import CodeSnippet from './CodeSnippet.vue';
 import type { CodeLanguage } from './highlight-code';
@@ -19,16 +20,16 @@ const snippets: {
   { id: 'example', label: 'App.vue', code: exampleCode, language: 'vue' },
 ];
 const copied = ref('');
-const failed = ref(false);
+const failed = ref('');
 
 async function copy(code: string, id: string) {
   try {
     await navigator.clipboard.writeText(code);
     copied.value = id;
-    failed.value = false;
+    failed.value = '';
   } catch {
     copied.value = '';
-    failed.value = true;
+    failed.value = id;
   }
 }
 </script>
@@ -90,6 +91,7 @@ async function copy(code: string, id: string) {
           class="docs-toc-child"
           >{{ t(...group.title) }}</a
         >
+        <a href="#extension-api">{{ t('Extension API', '扩展 API') }}</a>
       </nav>
       <div class="docs-content">
         <section id="quick-start" aria-labelledby="quick-start-title">
@@ -123,14 +125,17 @@ async function copy(code: string, id: string) {
               :label="`${snippet.label} · ${t('Source code', '源码')}`"
             />
           </div>
-          <p role="status" :class="{ 'sr-only': !failed }">
+          <p
+            role="status"
+            :class="{ 'sr-only': !failed || failed === 'extension' }"
+          >
             {{
-              failed
+              failed && failed !== 'extension'
                 ? t(
                     'Clipboard unavailable. Select the text to copy it manually.',
                     '剪贴板不可用，请选中文字后手动复制。'
                   )
-                : copied
+                : copied && copied !== 'extension'
                   ? t('Copied to clipboard.', '已复制到剪贴板。')
                   : ''
             }}
@@ -196,8 +201,25 @@ async function copy(code: string, id: string) {
           <p>
             {{
               t(
-                'Leaflet 2 preview API. Options are initial values unless an update is documented. Examples run on the preview build.',
-                '以下为 Leaflet 2 预览版 API。除非明确说明可更新，否则 options 仅用于初始化。示例均运行在预览版上。'
+                'This reference covers the vueleaflet wrappers on Leaflet 2. Props are read at initialization unless marked reactive. Optional props have no wrapper default unless noted; Leaflet applies its own defaults.',
+                '此参考覆盖基于 Leaflet 2 的 vueleaflet 封装组件。除非标明可响应式更新，否则属性仅在初始化时读取。可选属性若未注明默认值，由 Leaflet 应用自身的默认配置。'
+              )
+            }}
+            <a href="https://leafletjs.com/reference-2.0.0.html"
+              >{{
+                t(
+                  'Leaflet 2 options and native API',
+                  'Leaflet 2 选项与原生 API'
+                )
+              }}
+              ↗</a
+            >
+          </p>
+          <p>
+            {{
+              t(
+                'The event lists below are what vueleaflet forwards while listeners are attached. Not every Leaflet layer emits every listed event, and events that fire during setup or teardown may not reach listeners. Leaflet events retain their original payload. Legacy mouse aliases still work: mousedown, mouseup, mouseover, mouseout, and mousemove correspond to pointerdown, pointerup, pointerover, pointerout, and pointermove.',
+                '下方列出 vueleaflet 在监听器绑定期间转发的事件，并非每类图层都触发全部事件。初始化或卸载时触发的事件可能不会转发。Leaflet 事件会传递原始事件对象。旧鼠标别名仍可用：mousedown、mouseup、mouseover、mouseout、mousemove 分别对应 pointerdown、pointerup、pointerover、pointerout、pointermove。'
               )
             }}
           </p>
@@ -235,8 +257,14 @@ async function copy(code: string, id: string) {
                 <strong>{{ t('Default slot:', '默认插槽：') }}</strong>
                 {{ t(...component.slot) }}
               </p>
+              <p v-if="component.exposed">
+                {{ t(...component.exposed) }}
+                <a href="#extension-api">{{
+                  t('Extension API', '扩展 API')
+                }}</a>
+              </p>
               <p v-if="component.events" class="docs-events">
-                <strong>{{ t('Common events:', '常用事件：') }}</strong
+                <strong>{{ t('Supported events:', '支持的事件：') }}</strong
                 ><code v-for="event in component.events" :key="event"
                   >@{{ event }}</code
                 >
@@ -249,6 +277,57 @@ async function copy(code: string, id: string) {
               >
             </article>
           </section>
+        </section>
+        <section id="extension-api" aria-labelledby="extension-title">
+          <h2 id="extension-title">{{ t('Extension API', '扩展 API') }}</h2>
+          <p>
+            {{
+              t(
+                'Use these exports from vueleaflet when wrapping a Leaflet plugin or accessing a native map or marker. Internal composables are not exported.',
+                '封装 Leaflet 插件或访问原生地图、标记时，可以从 vueleaflet 导入以下接口。内部组合式函数不对外导出。'
+              )
+            }}
+          </p>
+          <dl class="docs-props">
+            <div v-for="item in extensionApi" :key="item.signature">
+              <dt><code>{{ item.signature }}</code></dt>
+              <dd>{{ t(item.description[0], item.description[1]) }}</dd>
+            </div>
+          </dl>
+          <div class="code-card">
+            <div class="code-header">
+              <span>PluginLayer.vue</span>
+              <button
+                type="button"
+                @click="copy(extensionExample, 'extension')"
+              >
+                {{
+                  copied === 'extension'
+                    ? t('Copied!', '已复制')
+                    : t('Copy code', '复制代码')
+                }}
+              </button>
+            </div>
+            <CodeSnippet
+              :source="extensionExample"
+              language="vue"
+              :label="
+                t('Custom Leaflet layer example', '自定义 Leaflet 图层示例')
+              "
+            />
+          </div>
+          <p role="status" :class="{ 'sr-only': failed !== 'extension' }">
+            {{
+              failed === 'extension'
+                ? t(
+                    'Clipboard unavailable. Select the text to copy it manually.',
+                    '剪贴板不可用，请选中文字后手动复制。'
+                  )
+                : copied === 'extension'
+                  ? t('Copied to clipboard.', '已复制到剪贴板。')
+                  : ''
+            }}
+          </p>
         </section>
       </div>
     </div>
