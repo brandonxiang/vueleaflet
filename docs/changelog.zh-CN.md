@@ -1,6 +1,6 @@
 # 更新日志
 
-记录 vueleaflet 组件库和官网的重要改动。也可查看 [英文更新日志](https://github.com/brandonxiang/vueleaflet/blob/next/CHANGELOG.md) 或阅读[官网中文版](https://vueleaflet.brandonxiang.top/changelog/?lang=zh-CN)。
+记录 vueleaflet 组件库和官网的重要改动。也可查看 [英文更新日志](https://github.com/brandonxiang/vueleaflet/blob/HEAD/CHANGELOG.md) 或阅读[官网中文版](https://vueleaflet.brandonxiang.top/changelog/?lang=zh-CN)。
 
 ## 未发布
 

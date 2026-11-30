@@ -122,7 +122,7 @@ const eastPoint = [51.508, -0.093];
     </section>
     <a
       class="text-link"
-      href="https://github.com/brandonxiang/vueleaflet/tree/next/examples/vapor-smoke"
+      href="https://github.com/brandonxiang/vueleaflet/tree/main/examples/vapor-smoke"
     >
       {{ t('View the example source on GitHub', '在 GitHub 查看示例源码') }}
       <span aria-hidden="true">↗</span>

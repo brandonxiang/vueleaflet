@@ -162,8 +162,8 @@ async function copy(code: string, id: string) {
               <p>
                 {{
                   t(
-                    'Install vueleaflet@next to try the Leaflet 2 beta. The interactive gallery and API reference track the next branch and may include newer changes.',
-                    '安装 vueleaflet@next 可试用 Leaflet 2 预览版。交互示例和 API 参考跟随 next 分支，可能包含尚未发布的改动。'
+                    'Install vueleaflet@next to try the Leaflet 2 beta. The interactive gallery and API reference track the main branch and may include newer changes.',
+                    '安装 vueleaflet@next 可试用 Leaflet 2 预览版。交互示例和 API 参考跟随 main 分支，可能包含尚未发布的改动。'
                   )
                 }}
               </p>
@@ -182,8 +182,8 @@ async function copy(code: string, id: string) {
               t('Read the changelog', '查看更新日志')
             }}</a>
             ·
-            <a :href="`${repository}/tree/next`">{{
-              t('View the next branch', '查看 next 分支')
+            <a :href="`${repository}/tree/main`">{{
+              t('View the main branch', '查看 main 分支')
             }}</a>
             ·
             <a :href="localizedHref('/vapor/')">{{

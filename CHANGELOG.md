@@ -1,6 +1,6 @@
 # Changelog
 
-Notable changes to vueleaflet and its website. See the [Simplified Chinese changelog](https://github.com/brandonxiang/vueleaflet/blob/next/docs/changelog.zh-CN.md) or read it on the [website](https://vueleaflet.brandonxiang.top/changelog/?lang=en).
+Notable changes to vueleaflet and its website. See the [Simplified Chinese changelog](https://github.com/brandonxiang/vueleaflet/blob/HEAD/docs/changelog.zh-CN.md) or read it on the [website](https://vueleaflet.brandonxiang.top/changelog/?lang=en).
 
 ## Unreleased
 

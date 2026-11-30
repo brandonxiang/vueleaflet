@@ -1,7 +1,7 @@
 # 🗺️ vueleaflet
 
 <p align="center">
-  <a href="https://github.com/brandonxiang/vueleaflet/blob/master/LICENSE">
+  <a href="https://github.com/brandonxiang/vueleaflet/blob/HEAD/LICENSE">
     <img src="https://img.shields.io/github/license/brandonxiang/vueleaflet" alt="license">
   </a>
   <a href="https://npmjs.org/package/vueleaflet">
@@ -19,7 +19,7 @@
 
 `vueleaflet` wraps common Leaflet map primitives as Vue components, so maps can be composed with familiar templates, props, slots, and events. It is inspired by [react-leaflet](https://github.com/PaulLeCam/react-leaflet) and [vue-google-maps](https://github.com/GuillaumeLeclerc/vue-google-maps).
 
-This branch uses **Leaflet 2.0.0-beta.5** and **Vue 3.6.0-rc.17**. Leaflet 2 is ESM-only and includes its own TypeScript types; use named imports and remove `@types/leaflet` when migrating. The `next` build no longer ships a UMD/CommonJS entry. The Vue components still use the Virtual DOM; see the [Vapor interop example](examples/vapor-smoke/README.md) for the tested setup.
+This branch uses **Leaflet 2.0.0-beta.5** and **Vue 3.6.0-rc.17**. Leaflet 2 is ESM-only and includes its own TypeScript types; use named imports and remove `@types/leaflet` when migrating. The `main` build no longer ships a UMD/CommonJS entry. The Vue components still use the Virtual DOM; see the [Vapor interop example](examples/vapor-smoke/README.md) for the tested setup.
 
 ## ✨ Highlights
 
