@@ -1,0 +1,1 @@
+var e=`/mark.svg`;export{e as t};
