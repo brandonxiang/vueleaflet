@@ -24,6 +24,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(rootDir, 'index.html'),
+        docs: resolve(rootDir, 'docs/index.html'),
         vapor: resolve(rootDir, 'vapor/index.html'),
       },
     },

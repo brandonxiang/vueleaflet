@@ -4,10 +4,17 @@ import { computed, ref } from 'vue';
 import { LLayerGroup, LMap, LMarker, LPopup, LTileLayer } from '../../src';
 import 'leaflet/dist/leaflet.css';
 
+const props = defineProps<{
+  locale?: 'en' | 'zh-CN';
+  translate?: MapOptions['translate'];
+}>();
+const t = (english: string, chinese: string) =>
+  props.locale === 'zh-CN' ? chinese : english;
+
 type Amenity = 'wifi' | 'outdoor';
 const filters: { id: Amenity; label: string }[] = [
   { id: 'wifi', label: 'Wi-Fi' },
-  { id: 'outdoor', label: 'Outdoor seating' },
+  { id: 'outdoor', label: t('Outdoor seating', '户外座位') },
 ];
 const cafes: {
   id: string;
@@ -17,42 +24,43 @@ const cafes: {
 }[] = [
   {
     id: 'market',
-    name: 'Market Street Coffee',
+    name: t('Market Street Coffee', '市场街咖啡馆'),
     point: [47.6095, -122.3415],
     amenities: ['wifi', 'outdoor'],
   },
   {
     id: 'pine',
-    name: 'Pine & Press',
+    name: t('Pine & Press', '松林咖啡馆'),
     point: [47.613, -122.3374],
     amenities: ['wifi'],
   },
   {
     id: 'harbor',
-    name: 'Harbor Roasters',
+    name: t('Harbor Roasters', '港湾烘焙咖啡馆'),
     point: [47.6063, -122.3398],
     amenities: ['outdoor'],
   },
   {
     id: 'union',
-    name: 'Union Espresso',
+    name: t('Union Espresso', '联合意式咖啡馆'),
     point: [47.6091, -122.3307],
     amenities: ['wifi'],
   },
   {
     id: 'garden',
-    name: 'Garden Cup',
+    name: t('Garden Cup', '花园咖啡馆'),
     point: [47.615, -122.3339],
     amenities: ['outdoor', 'wifi'],
   },
   {
     id: 'corner',
-    name: 'Corner Kettle',
+    name: t('Corner Kettle', '街角咖啡馆'),
     point: [47.604, -122.3327],
     amenities: [],
   },
 ];
 const mapOptions: MapOptions = {
+  translate: props.translate,
   center: [47.6095, -122.336],
   zoom: 14,
   scrollWheelZoom: false,
@@ -78,7 +86,7 @@ function popupContent(cafe: (typeof cafes)[number]) {
   content.append(
     name,
     document.createElement('br'),
-    amenities.join(' · ') || 'No listed amenities'
+    amenities.join(' · ') || t('No listed amenities', '暂无设施信息')
   );
   return content;
 }
@@ -90,7 +98,7 @@ function popupContent(cafe: (typeof cafes)[number]) {
     :options="mapOptions"
     style="height: 350px"
     role="region"
-    aria-label="Coffee shop map of Seattle"
+    :aria-label="t('Coffee shop map of Seattle', '西雅图咖啡馆地图')"
   >
     <LTileLayer
       url-template="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -110,22 +118,28 @@ function popupContent(cafe: (typeof cafes)[number]) {
   </LMap>
   <div class="demo-controls">
     <fieldset class="demo-filters">
-      <legend>Filter by amenities</legend>
+      <legend>{{ t('Filter by amenities', '按设施筛选') }}</legend>
       <label v-for="filter in filters" :key="filter.id">
         <input v-model="selected" type="checkbox" :value="filter.id" />
         {{ filter.label }}
       </label>
       <button type="button" :disabled="!selected.length" @click="selected = []">
-        Clear filters
+        {{ t('Clear filters', '清除筛选') }}
       </button>
     </fieldset>
     <p aria-live="polite">
-      <strong>{{ visible.length }}</strong> of {{ totalCafes }} sample cafés
-      shown
+      {{
+        t(
+          `Showing ${visible.length} of ${totalCafes} sample cafés`,
+          `显示 ${visible.length} / ${totalCafes} 家示例咖啡馆`
+        )
+      }}
     </p>
-    <small
-      >Click a pin to see the café’s amenities. Names and locations are
-      fictional.</small
-    >
+    <small>{{
+      t(
+        'Click a pin to see the café’s amenities. Names and locations are fictional.',
+        '点击标记查看咖啡馆设施。名称和位置均为虚构。'
+      )
+    }}</small>
   </div>
 </template>

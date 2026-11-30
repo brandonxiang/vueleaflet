@@ -9,8 +9,16 @@ import { computed, ref } from 'vue';
 import { LCircle, LMap, LMarker, LTileLayer } from '../../src';
 import 'leaflet/dist/leaflet.css';
 
+const props = defineProps<{
+  locale?: 'en' | 'zh-CN';
+  translate?: MapOptions['translate'];
+}>();
+const t = (english: string, chinese: string) =>
+  props.locale === 'zh-CN' ? chinese : english;
+
 const initial: LatLngTuple = [51.506, -0.111];
 const mapOptions: MapOptions = {
+  translate: props.translate,
   center: initial,
   zoom: 13,
   scrollWheelZoom: false,
@@ -26,8 +34,8 @@ const circleOptions = computed(() => ({
 }));
 const markerOptions = {
   draggable: true,
-  title: 'Drag the shop pin',
-  alt: 'Shop location',
+  title: t('Drag the shop pin', '拖动店铺标记'),
+  alt: t('Shop location', '店铺位置'),
 };
 const attribution =
   '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
@@ -55,7 +63,7 @@ function reset() {
     :options="mapOptions"
     style="height: 350px"
     role="region"
-    aria-label="Shop delivery radius map"
+    :aria-label="t('Shop delivery radius map', '店铺配送范围地图')"
     @click="moveFromMap"
   >
     <LTileLayer
@@ -72,7 +80,10 @@ function reset() {
   </LMap>
   <div class="demo-controls">
     <label class="demo-range" for="delivery-radius">
-      <span>Delivery radius <output>{{ radius }} m</output></span>
+      <span
+        >{{ t('Delivery radius', '配送半径') }}
+        <output>{{ radius }} {{ t('m', '米') }}</output></span
+      >
       <input
         id="delivery-radius"
         v-model.number="radius"
@@ -83,11 +94,15 @@ function reset() {
       />
     </label>
     <div class="demo-buttons">
-      <button type="button" @click="reset">Reset shop and radius</button>
+      <button type="button" @click="reset">
+        {{ t('Reset shop and radius', '重置店铺位置和半径') }}
+      </button>
     </div>
-    <small
-      >Drag the pin or click the map to move the shop. The circle shows
-      straight-line distance, not driving distance.</small
-    >
+    <small>{{
+      t(
+        'Drag the pin or click the map to move the shop. The circle shows straight-line distance, not driving distance.',
+        '拖动标记或点击地图可移动店铺。圆形表示直线距离，而非驾车距离。'
+      )
+    }}</small>
   </div>
 </template>

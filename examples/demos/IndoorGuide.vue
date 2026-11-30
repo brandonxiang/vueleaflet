@@ -12,6 +12,13 @@ import { computed, ref } from 'vue';
 import { LMap, LMarker, LPopup, LSVGOverlay } from '../../src';
 import 'leaflet/dist/leaflet.css';
 
+const props = defineProps<{
+  locale?: 'en' | 'zh-CN';
+  translate?: MapOptions['translate'];
+}>();
+const t = (english: string, chinese: string) =>
+  props.locale === 'zh-CN' ? chinese : english;
+
 type Room = {
   name: string;
   description: string;
@@ -21,32 +28,41 @@ type Room = {
 };
 const floors: { name: string; rooms: Room[] }[] = [
   {
-    name: 'Ground floor',
+    name: t('Ground floor', '一层'),
     rooms: [
       {
-        name: 'Welcome desk',
-        description: 'Tickets, information and accessible entry.',
+        name: t('Welcome desk', '服务台'),
+        description: t(
+          'Tickets, information and accessible entry.',
+          '提供售票、咨询和无障碍入口。'
+        ),
         x: 18,
         y: 22,
         width: 130,
       },
       {
-        name: 'Main gallery',
-        description: 'Start here for the museum highlights.',
+        name: t('Main gallery', '主展厅'),
+        description: t(
+          'Start here for the museum highlights.',
+          '从这里开始参观博物馆的重点展品。'
+        ),
         x: 164,
         y: 22,
         width: 258,
       },
       {
-        name: 'Museum shop',
-        description: 'Books, prints and gifts.',
+        name: t('Museum shop', '博物馆商店'),
+        description: t('Books, prints and gifts.', '出售书籍、版画和礼品。'),
         x: 18,
         y: 142,
         width: 168,
       },
       {
-        name: 'Courtyard café',
-        description: 'Seating and refreshments beside the courtyard.',
+        name: t('Courtyard café', '庭院咖啡馆'),
+        description: t(
+          'Seating and refreshments beside the courtyard.',
+          '庭院旁设有座位，提供饮品和小食。'
+        ),
         x: 202,
         y: 142,
         width: 220,
@@ -54,32 +70,44 @@ const floors: { name: string; rooms: Room[] }[] = [
     ],
   },
   {
-    name: 'First floor',
+    name: t('First floor', '二层'),
     rooms: [
       {
-        name: 'Design gallery',
-        description: 'Furniture, posters and industrial design.',
+        name: t('Design gallery', '设计展厅'),
+        description: t(
+          'Furniture, posters and industrial design.',
+          '展出家具、海报与工业设计作品。'
+        ),
         x: 18,
         y: 22,
         width: 235,
       },
       {
-        name: 'Reading room',
-        description: 'A quiet room for the museum’s reference collection.',
+        name: t('Reading room', '阅览室'),
+        description: t(
+          'A quiet room for the museum’s reference collection.',
+          '安静阅读博物馆参考资料的空间。'
+        ),
         x: 269,
         y: 22,
         width: 153,
       },
       {
-        name: 'Workshop',
-        description: 'Hands-on sessions and school visits.',
+        name: t('Workshop', '工作坊'),
+        description: t(
+          'Hands-on sessions and school visits.',
+          '提供动手体验和学校团体参观。'
+        ),
         x: 18,
         y: 142,
         width: 210,
       },
       {
-        name: 'Print archive',
-        description: 'Rotating selections from the print collection.',
+        name: t('Print archive', '版画档案室'),
+        description: t(
+          'Rotating selections from the print collection.',
+          '定期轮换展出版画藏品。'
+        ),
         x: 244,
         y: 142,
         width: 178,
@@ -95,6 +123,7 @@ const bounds: LatLngBoundsExpression = [
   [height, width],
 ];
 const mapOptions: MapOptions = {
+  translate: props.translate,
   crs: SimpleCRS,
   center: [height / 2, width / 2],
   zoom: -1,
@@ -121,7 +150,13 @@ const plan = computed(() => {
   const svg = document.createElementNS(namespace, 'svg');
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
   svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', `${floor.value.name} museum floor plan`);
+  svg.setAttribute(
+    'aria-label',
+    t(
+      `${floor.value.name} museum floor plan`,
+      `博物馆${floor.value.name}平面图`
+    )
+  );
   function rect(
     x: number,
     y: number,
@@ -197,7 +232,7 @@ function fitOnFirstLayer(event: LeafletEvent) {
     :options="mapOptions"
     style="height: 350px"
     role="region"
-    aria-label="Indoor map of a fictional museum"
+    :aria-label="t('Indoor map of a fictional museum', '虚构博物馆的室内地图')"
     @layeradd="fitOnFirstLayer"
   >
     <LSVGOverlay :key="floorIndex" :svg="plan" :bounds="bounds" />
@@ -213,7 +248,11 @@ function fitOnFirstLayer(event: LeafletEvent) {
     </LMarker>
   </LMap>
   <div class="demo-controls">
-    <div class="demo-buttons" role="group" aria-label="Museum floors">
+    <div
+      class="demo-buttons"
+      role="group"
+      :aria-label="t('Museum floors', '博物馆楼层')"
+    >
       <button
         v-for="(item, index) in floors"
         :key="item.name"
@@ -224,7 +263,11 @@ function fitOnFirstLayer(event: LeafletEvent) {
         {{ item.name }}
       </button>
     </div>
-    <div class="demo-buttons" role="group" aria-label="Rooms on this floor">
+    <div
+      class="demo-buttons"
+      role="group"
+      :aria-label="t('Rooms on this floor', '本层房间')"
+    >
       <button
         v-for="(room, index) in floor.rooms"
         :key="room.name"
@@ -238,9 +281,11 @@ function fitOnFirstLayer(event: LeafletEvent) {
     <p aria-live="polite">
       <strong>{{ selectedRoom.name }}</strong> · {{ selectedRoom.description }}
     </p>
-    <small
-      >The floor plans are drawn as SVG. This demo uses local building
-      coordinates, not map tiles.</small
-    >
+    <small>{{
+      t(
+        'The floor plans are drawn as SVG. This demo uses local building coordinates, not map tiles.',
+        '楼层平面图用 SVG 绘制。本示例使用建筑本地坐标，不加载地图瓦片。'
+      )
+    }}</small>
   </div>
 </template>

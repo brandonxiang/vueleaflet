@@ -128,12 +128,11 @@ See [docs/components.md](docs/components.md) for the full props and events refer
 
 ## 📚 Documentation
 
-- 📘 [Component reference](docs/components.md)
-- 🧭 [Leaflet component roadmap](docs/leaflet-component-roadmap.md)
-- ✅ [Optimization todo](docs/todo.md)
-- 🔌 [Plugin extension template](docs/plugin-extension.md)
-- 🧪 [Experimental Vue Vapor compatibility check](examples/vapor-smoke/README.md)
-- 🚢 [Release workflow](docs/release.md)
+Start with the [documentation index](docs/README.md) for guides, the roadmap, and maintainer workflows.
+
+- [Component reference](docs/components.md)
+- [Interactive examples](https://vueleaflet.brandonxiang.top/#examples)
+- [Experimental Vue Vapor compatibility check](examples/vapor-smoke/README.md)
 
 ## 🛠️ Development
 

@@ -10,7 +10,15 @@ import { computed, ref, watch } from 'vue';
 import { LMap, LMarker, LRectangle, LTileLayer } from '../../src';
 import 'leaflet/dist/leaflet.css';
 
+const props = defineProps<{
+  locale?: 'en' | 'zh-CN';
+  translate?: MapOptions['translate'];
+}>();
+const t = (english: string, chinese: string) =>
+  props.locale === 'zh-CN' ? chinese : english;
+
 const mapOptions: MapOptions = {
+  translate: props.translate,
   center: [51.508, -0.11],
   zoom: 13,
   minZoom: 11,
@@ -103,13 +111,16 @@ async function copyGeoJson() {
   if (!snapshot) return;
   try {
     await navigator.clipboard.writeText(snapshot);
-    if (geojson.value === snapshot) copyStatus.value = 'GeoJSON copied.';
+    if (geojson.value === snapshot)
+      copyStatus.value = t('GeoJSON copied.', 'GeoJSON 已复制。');
   } catch {
     if (geojson.value !== snapshot) return;
     exportField.value?.focus();
     exportField.value?.select();
-    copyStatus.value =
-      'Clipboard unavailable. The GeoJSON is selected for manual copying.';
+    copyStatus.value = t(
+      'Clipboard unavailable. The GeoJSON is selected for manual copying.',
+      '剪贴板不可用，已选中 GeoJSON 以便手动复制。'
+    );
   }
 }
 </script>
@@ -120,7 +131,7 @@ async function copyGeoJson() {
     :options="mapOptions"
     style="height: 350px"
     role="region"
-    aria-label="Draw a rectangle on a London map"
+    :aria-label="t('Draw a rectangle on a London map', '在伦敦地图上绘制矩形')"
     @click="chooseCorner"
   >
     <LTileLayer
@@ -141,38 +152,51 @@ async function copyGeoJson() {
       v-if="first"
       id="selection-first"
       :position="first"
-      :options="{ draggable: true, title: 'Drag corner A' }"
+      :options="{ draggable: true, title: t('Drag corner A', '拖动角点 A') }"
       @dragend="moveCorner('first', $event)"
     />
     <LMarker
       v-if="second"
       id="selection-second"
       :position="second"
-      :options="{ draggable: true, title: 'Drag corner B' }"
+      :options="{ draggable: true, title: t('Drag corner B', '拖动角点 B') }"
       @dragend="moveCorner('second', $event)"
     />
   </LMap>
   <div class="demo-controls">
     <div class="demo-buttons">
-      <button type="button" @click="useSample">Use sample bounds</button>
-      <button v-if="first" type="button" @click="clear">Clear selection</button>
+      <button type="button" @click="useSample">
+        {{ t('Use sample bounds', '使用示例范围') }}
+      </button>
+      <button v-if="first" type="button" @click="clear">
+        {{ t('Clear selection', '清除选区') }}
+      </button>
       <button v-if="geojson" type="button" @click="copyGeoJson">
-        Copy GeoJSON
+        {{ t('Copy GeoJSON', '复制 GeoJSON') }}
       </button>
     </div>
     <p aria-live="polite">
       {{
         bounds
-          ? 'Drag either pin to adjust the rectangle, or click the map to start over.'
+          ? t(
+              'Drag either pin to adjust the rectangle, or click the map to start over.',
+              '拖动任一标记调整矩形，或重新点击地图以开始新选区。'
+            )
           : second
-            ? 'Drag a pin so the rectangle has both width and height.'
+            ? t(
+                'Drag a pin so the rectangle has both width and height.',
+                '拖动标记，使矩形同时具有宽度和高度。'
+              )
             : first
-              ? 'Click a second corner.'
-              : 'Click two corners on the map, or use the sample bounds.'
+              ? t('Click a second corner.', '点击第二个角点。')
+              : t(
+                  'Click two corners on the map, or use the sample bounds.',
+                  '在地图上选取两个角点，或使用示例范围。'
+                )
       }}
     </p>
     <label v-if="geojson" class="demo-export">
-      <span>GeoJSON preview</span>
+      <span>{{ t('GeoJSON preview', 'GeoJSON 预览') }}</span>
       <textarea
         ref="exportField"
         :value="geojson"

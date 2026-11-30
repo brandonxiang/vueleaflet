@@ -1,35 +1,29 @@
-# Optimization Todo
+# Maintenance Checklist
 
-## P0: 回归保护
+Use this checklist when changing components, examples, or build tooling. See the [roadmap](leaflet-component-roadmap.md) for planned scope.
 
-- [x] 为 `LLayerGroup` 和 `LFeatureGroup` 补组件 mount 测试，覆盖子图层挂载到最近父容器。
-- [x] 为 Overlay 组件补 mount、prop 更新、unmount 测试。
-- [x] 为 `LControl` 补 slot 渲染和卸载测试。
-- [x] 为现有 Marker、Vector、TileLayer 补卸载测试。
+## Component changes
 
-## P0: 组件能力补齐
+- [ ] Verify the component creates the right Leaflet instance and attaches it to the nearest compatible parent.
+- [ ] Test supported prop updates, event forwarding, and cleanup of layers, controls, and listeners on unmount.
+- [ ] Keep public exports and compatibility aliases intact unless the change is intentionally breaking.
+- [ ] Update the [component reference](components.md) and its [bilingual website counterpart](../examples/api-reference.ts). Add or update an example for new user-facing behavior.
 
-- [x] 新增 `LPane`，支持 `name`、`zIndex`、`className`、`style`。
-- [x] 为历史 `LTilelayer` 增加 `LTileLayer` alias，保持兼容并贴近 Leaflet 命名。
-- [x] 将 `useLeafletEvents` 接入 `LMarker`、Vector、Overlay、`LMap`，支持 Vue 事件写法。
-- [x] 补齐现有组件 props 更新：Vector `setStyle`、Marker icon/draggable、TileLayer opacity/zIndex。
+## Website changes
 
-## P1: 文档和示例
+- [ ] Update English and Simplified Chinese copy together, including accessible labels.
+- [ ] Check narrow screens and confirm the example still runs and its source can be copied.
+- [ ] If changing the Vapor demo, verify its separate entry and keep the regular Virtual DOM examples unaffected.
 
-- [x] README 增加完整组件清单。
-- [x] README 增加 LayerGroup、Overlay、Control、Pane 示例。
-- [x] `examples/Layout.vue` 增加嵌套图层、图片覆盖物、WMS、自定义 Control 和 Pane 示例。
-- [x] 为每个组件补 props/events 文档。
+## Verification
 
-## P1: 工程质量
+Run the checks relevant to the change from the repository root:
 
-- [x] 增加 lint/format 配置，统一代码风格。
-- [x] 增加 GitHub Actions，至少运行 `pnpm test` 和 `pnpm build`。
-- [x] 增加 changeset 或 release notes 流程。
-- [x] 发布前补 bundle size 和类型声明检查。
+```bash
+vp check           # Formatting and lint
+vp test run        # Unit and component tests
+vpr build:example  # Website, including /vapor/
+vpr check:dist     # Library bundle and declarations
+```
 
-## P2: 扩展能力
-
-- [x] 提供 `createLeafletLayerComponent` 扩展模板，方便封装 Leaflet 插件。
-- [x] 增强 `LGeojson`，支持局部 feature 更新。
-- [x] 评估是否需要 `LGridLayer`，用于高级自定义瓦片。
+For releases, follow the [release workflow](release.md).

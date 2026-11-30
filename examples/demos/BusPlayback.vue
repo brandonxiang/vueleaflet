@@ -4,24 +4,31 @@ import { computed, onBeforeUnmount, ref } from 'vue';
 import { LMap, LMarker, LPolyline, LPopup, LTileLayer } from '../../src';
 import 'leaflet/dist/leaflet.css';
 
+const props = defineProps<{
+  locale?: 'en' | 'zh-CN';
+  translate?: MapOptions['translate'];
+}>();
+const t = (english: string, chinese: string) =>
+  props.locale === 'zh-CN' ? chinese : english;
+
 const stops: { name: string; point: LatLngTuple }[] = [
-  { name: 'Van Ness', point: [37.7751, -122.4193] },
-  { name: 'Civic Center', point: [37.7792, -122.4137] },
-  { name: 'Powell Street', point: [37.7841, -122.4077] },
-  { name: 'Montgomery Street', point: [37.7891, -122.4011] },
-  { name: 'Embarcadero', point: [37.7929, -122.3968] },
+  { name: t('Van Ness', '范内斯站'), point: [37.7751, -122.4193] },
+  { name: t('Civic Center', '市政中心站'), point: [37.7792, -122.4137] },
+  { name: t('Powell Street', '鲍威尔街站'), point: [37.7841, -122.4077] },
+  { name: t('Montgomery Street', '蒙哥马利街站'), point: [37.7891, -122.4011] },
+  { name: t('Embarcadero', '内河码头站'), point: [37.7929, -122.3968] },
 ];
 const line = stops.map((stop) => stop.point);
 const vehicles = [
   {
     id: 'bus-12',
-    name: 'Bus 12',
+    name: t('Bus 12', '12 路公交'),
     offset: 0,
     icon: new DefaultIcon({ color: '#176447' }),
   },
   {
     id: 'bus-27',
-    name: 'Bus 27',
+    name: t('Bus 27', '27 路公交'),
     offset: 18,
     icon: new DefaultIcon({ color: '#92400e' }),
   },
@@ -29,6 +36,7 @@ const vehicles = [
 const travelTime = 60;
 const secondsPerLeg = travelTime / (stops.length - 1);
 const mapOptions: MapOptions = {
+  translate: props.translate,
   center: [37.784, -122.408],
   zoom: 13,
   scrollWheelZoom: false,
@@ -55,8 +63,11 @@ const buses = computed(() =>
     ];
     const status =
       progress < stops.length - 1
-        ? `Next stop: ${stops[leg + 1].name}`
-        : 'At the terminus';
+        ? t(
+            `Next stop: ${stops[leg + 1].name}`,
+            `下一站：${stops[leg + 1].name}`
+          )
+        : t('At the terminus', '已到终点站');
     const east = (b[1] - a[1]) * Math.cos((a[0] * Math.PI) / 180);
     const rotation = (Math.atan2(east, b[0] - a[0]) * 180) / Math.PI;
     return { ...vehicle, position, status, rotation };
@@ -100,7 +111,12 @@ onBeforeUnmount(pause);
     :options="mapOptions"
     style="height: 350px"
     role="region"
-    aria-label="Simulated bus movement along Market Street"
+    :aria-label="
+      t(
+        'Simulated bus movement along Market Street',
+        '市场街公交车模拟运行地图'
+      )
+    "
   >
     <LTileLayer
       url-template="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -128,14 +144,14 @@ onBeforeUnmount(pause);
   <div class="demo-controls">
     <div class="demo-buttons">
       <button type="button" @click="togglePlayback">
-        {{ playing ? 'Pause' : 'Play' }}
+        {{ playing ? t('Pause', '暂停') : t('Play', '播放') }}
       </button>
     </div>
     <label class="demo-range" for="bus-time">
       <span
-        >Simulation time
+        >{{ t('Simulation time', '模拟时间') }}
         <span aria-hidden="true"
-          >{{ Math.floor(time) }} / {{ travelTime }} s</span
+          >{{ Math.floor(time) }} / {{ travelTime }} {{ t('s', '秒') }}</span
         ></span
       >
       <input
@@ -147,9 +163,11 @@ onBeforeUnmount(pause);
         @input="seek"
       />
     </label>
-    <small
-      >Two buses follow a sample corridor at 4× speed. Click a bus for its next
-      stop. No live transit data is used.</small
-    >
+    <small>{{
+      t(
+        'Two buses follow a sample corridor at 4× speed. Click a bus for its next stop. No live transit data is used.',
+        '两辆公交车以 4 倍速度沿示例路线运行。点击车辆查看下一站。本示例不使用实时公交数据。'
+      )
+    }}</small>
   </div>
 </template>

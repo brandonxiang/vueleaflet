@@ -1,35 +1,28 @@
-# Plugin Extension Template
+# Plugin Extension Guide
 
-Use this template when wrapping a Leaflet plugin that returns a `Layer`.
+This pattern is for contributors writing a layer wrapper **inside this repository**. `useLeafletLayer` is internal and cannot be imported from the published package. Check that the plugin supports Leaflet 2 and uses the same Leaflet instance as the application before wrapping it.
+
+## Wrap a layer
+
+The example below uses Leaflet's `CircleMarker` so it can be tried without an extra dependency. In a plugin wrapper, replace the constructor and types with the plugin's documented API. Place the component in `src/components/` so the relative imports resolve.
 
 ```vue
 <script setup lang="ts">
-import { type PropType, useAttrs, watch } from 'vue';
-import type { LayerOptions } from 'leaflet';
-import { useLeafletLayer } from '../src/composables/useLeafletLayer';
-import { layerEvents } from '../src/utils/events';
-import L from 'leaflet';
-import 'leaflet-plugin-package';
+import { CircleMarker, type LatLngExpression } from 'leaflet';
+import { useAttrs, watch } from 'vue';
+import { useLeafletLayer } from '../composables/useLeafletLayer';
+import { layerEvents } from '../utils/events';
 
-const props = defineProps({
-  options: {
-    type: Object as PropType<LayerOptions>,
-    required: false,
-  },
-});
+const props = defineProps<{ latlng: LatLngExpression }>();
 
-const attrs = useAttrs();
-
-const pluginLayerRef = useLeafletLayer(() => L.pluginLayer(props.options), {
-  attrs,
+const layer = useLeafletLayer(() => new CircleMarker(props.latlng), {
+  attrs: useAttrs(),
   events: layerEvents,
 });
 
 watch(
-  () => props.options,
-  (options) => {
-    pluginLayerRef.value?.setStyle?.(options);
-  },
+  () => props.latlng,
+  (latlng) => layer.value?.setLatLng(latlng),
   { deep: true }
 );
 </script>
@@ -37,17 +30,6 @@ watch(
 <template></template>
 ```
 
-## Rules
+`useLeafletLayer` attaches the layer to the nearest compatible parent and removes it and its bound listeners on unmount. Use `layerEvents` for standard Leaflet layer events, and only watch props the plugin can update after creation. Check the plugin's own cleanup requirements if it registers timers or listeners outside the layer lifecycle.
 
-- Create the Leaflet instance inside `useLeafletLayer`.
-- Use `useAttrs` + `layerEvents` when the plugin emits standard Leaflet layer events.
-- Add explicit watchers only for options that the plugin can update after creation.
-- Keep plugin package imports inside the wrapper component, not in `LMap`.
-- Add tests for mount, prop update, event binding, and unmount cleanup.
-
-## Checklist
-
-- [ ] Component is exported from `src/index.ts`.
-- [ ] Component has a mount/unmount test.
-- [ ] README or example shows the plugin wrapper.
-- [ ] Build passes with `pnpm build`.
+Before exposing a wrapper in [`src/index.ts`](../src/index.ts), test mounting, updates, events, and unmounting; add a reference entry and a working example. See the [maintenance checklist](todo.md).

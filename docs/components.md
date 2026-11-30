@@ -1,5 +1,14 @@
 # Component Reference
 
+For installation and a first map, see the [quick start](../README.md). This reference describes the Leaflet 2 wrappers exported by `vueleaflet`. Options are initial values unless an update is documented.
+
+- [Map and panes](#map)
+- [Layer containers](#layer-containers)
+- [Raster layers](#raster-layers)
+- [Markers and overlays](#markers-and-overlays)
+- [Vector layers and GeoJSON](#vector-layers)
+- [Controls](#controls)
+
 ## Map
 
 ### `LMap`
@@ -74,16 +83,16 @@ Common events: `@click`, `@add`, `@remove`, `@popupopen`, `@tooltipopen`.
 | `baseUrl` | `string`     | Yes      | WMS service endpoint.                                                                                    |
 | `options` | `WMSOptions` | No       | Options passed to `WMSTileLayer`. Set a WMS parameter to `null` or `undefined` to omit it from requests. |
 
-## Marker and Overlays
+## Markers and Overlays
 
 ### `LMarker`
 
-| Prop       | Type               | Required | Description                                                                                       |
-| ---------- | ------------------ | -------- | ------------------------------------------------------------------------------------------------- |
-| `id`       | `string`           | Yes      | Marker id used by nested popup and tooltip components.                                            |
-| `latlng`   | `LatLngExpression` | No       | Marker position. Required unless `position` is provided.                                          |
-| `position` | `LatLngExpression` | No       | Alias for `latlng`, kept for compatibility with older examples.                                   |
-| `options`  | `MarkerOptions`    | No       | Options passed to `Marker`; `icon`, `opacity`, `zIndexOffset`, and `draggable` update reactively. |
+| Prop       | Type               | Required | Description                                                                                                   |
+| ---------- | ------------------ | -------- | ------------------------------------------------------------------------------------------------------------- |
+| `id`       | `string`           | Yes      | Marker id used by nested popup and tooltip components.                                                        |
+| `latlng`   | `LatLngExpression` | No       | Marker position. Required unless `position` is provided.                                                      |
+| `position` | `LatLngExpression` | No       | Alias for `latlng`, kept for compatibility with older examples.                                               |
+| `options`  | `MarkerOptions`    | No       | Options passed to `Marker`; `icon`, `opacity`, `zIndexOffset`, `draggable`, and `rotation` update reactively. |
 
 Common events: `@click`, `@dragstart`, `@drag`, `@dragend`, `@move`, `@popupopen`, `@tooltipopen`.
 
@@ -176,17 +185,17 @@ Overlay events: `@click`, `@add`, `@remove`, `@popupopen`, `@tooltipopen`.
 
 ### `LPolygon`
 
-| Prop | Type | Required | Description |
-| --------- | ------------------- | -------------------- | -------------------------------------------------------- | --- | -------------------- |
-| `latlngs` | `LatLngExpression[] | LatLngExpression[][] | LatLngExpression[][][]` | Yes | Polygon coordinates. |
-| `options` | `PolylineOptions` | No | Options passed to `Polygon`; style updates reactively. |
+| Prop      | Type                                                                   | Required | Description                                            |
+| --------- | ---------------------------------------------------------------------- | -------- | ------------------------------------------------------ |
+| `latlngs` | `LatLngExpression[] \| LatLngExpression[][] \| LatLngExpression[][][]` | Yes      | Polygon coordinates.                                   |
+| `options` | `PolylineOptions`                                                      | No       | Options passed to `Polygon`; style updates reactively. |
 
 ### `LPolyline`
 
-| Prop | Type | Required | Description |
-| --------- | ------------------- | --------------------- | --------------------------------------------------------- | --------------------- |
-| `latlngs` | `LatLngExpression[] | LatLngExpression[][]` | Yes | Polyline coordinates. |
-| `options` | `PolylineOptions` | No | Options passed to `Polyline`; style updates reactively. |
+| Prop      | Type                                         | Required | Description                                             |
+| --------- | -------------------------------------------- | -------- | ------------------------------------------------------- |
+| `latlngs` | `LatLngExpression[] \| LatLngExpression[][]` | Yes      | Polyline coordinates.                                   |
+| `options` | `PolylineOptions`                            | No       | Options passed to `Polyline`; style updates reactively. |
 
 ### `LRectangle`
 
@@ -197,10 +206,13 @@ Overlay events: `@click`, `@add`, `@remove`, `@popupopen`, `@tooltipopen`.
 
 ### `LGeojson`
 
-| Prop      | Type                       | Required | Description                  |
-| --------- | -------------------------- | -------- | ---------------------------- |
-| `geojson` | `GeoJSON` (from `geojson`) | Yes      | GeoJSON data.                |
-| `options` | `GeoJSONOptions`           | No       | Options passed to `GeoJSON`. |
+| Prop           | Type                       | Required | Description                                                  |
+| -------------- | -------------------------- | -------- | ------------------------------------------------------------ |
+| `geojson`      | `GeoJSON` (from `geojson`) | Yes      | Reactive GeoJSON data.                                       |
+| `options`      | `GeoJSONOptions`           | No       | Initial options passed to Leaflet's `GeoJSON` layer.         |
+| `featureIdKey` | `string`                   | No       | Property used when `Feature.id` is absent. Defaults to `id`. |
+
+For a `FeatureCollection`, give each feature a unique string or number ID, either as `Feature.id` or in the configured property. On data updates, `LGeojson` removes missing features and rebuilds the layers for incoming features, including those with existing IDs. Other GeoJSON values, or collections with missing IDs, cause a full layer refresh.
 
 Vector events: `@click`, `@add`, `@remove`, `@popupopen`, `@tooltipopen`.
 

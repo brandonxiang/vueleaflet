@@ -5,10 +5,32 @@ import { ref } from 'vue';
 import { LGeojson, LMap, LTileLayer } from '../../src';
 import 'leaflet/dist/leaflet.css';
 
+const props = defineProps<{
+  locale?: 'en' | 'zh-CN';
+  translate?: MapOptions['translate'];
+}>();
+const t = (english: string, chinese: string) =>
+  props.locale === 'zh-CN' ? chinese : english;
+
 const areas = [
-  { id: 'west-end', name: 'West End', sites: 12, color: '#126a57' },
-  { id: 'south-bank', name: 'South Bank', sites: 8, color: '#a54418' },
-  { id: 'city', name: 'City of London', sites: 16, color: '#5144a0' },
+  {
+    id: 'west-end',
+    name: t('West End', '伦敦西区'),
+    sites: 12,
+    color: '#126a57',
+  },
+  {
+    id: 'south-bank',
+    name: t('South Bank', '南岸'),
+    sites: 8,
+    color: '#a54418',
+  },
+  {
+    id: 'city',
+    name: t('City of London', '伦敦城'),
+    sites: 16,
+    color: '#5144a0',
+  },
 ];
 const rings: number[][][] = [
   [
@@ -44,6 +66,7 @@ const geojson: FeatureCollection<Polygon, (typeof areas)[number]> = {
   })),
 };
 const mapOptions: MapOptions = {
+  translate: props.translate,
   center: [51.5105, -0.116],
   zoom: 12,
   scrollWheelZoom: false,
@@ -87,7 +110,9 @@ const options: GeoJSONOptions = {
     :options="mapOptions"
     style="height: 350px"
     role="region"
-    aria-label="London GeoJSON planning zones"
+    :aria-label="
+      t('London GeoJSON planning zones', '伦敦 GeoJSON 规划区域地图')
+    "
   >
     <LTileLayer
       url-template="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -96,7 +121,11 @@ const options: GeoJSONOptions = {
     <LGeojson :geojson="geojson" :options="options" />
   </LMap>
   <div class="demo-controls">
-    <div class="demo-buttons" role="group" aria-label="Select a zone">
+    <div
+      class="demo-buttons"
+      role="group"
+      :aria-label="t('Select a zone', '选择区域')"
+    >
       <button
         v-for="area in areas"
         :key="area.id"
@@ -108,8 +137,14 @@ const options: GeoJSONOptions = {
       </button>
     </div>
     <p aria-live="polite">
-      <strong>{{ selected.name }}</strong> · {{ selected.sites }} sample sites
+      <strong>{{ selected.name }}</strong> ·
+      {{ t(`${selected.sites} sample sites`, `${selected.sites} 个示例地点`) }}
     </p>
-    <small>Illustrative planning zones, not official boundaries.</small>
+    <small>{{
+      t(
+        'Illustrative planning zones, not official boundaries.',
+        '这些规划区域仅供演示，不代表官方边界。'
+      )
+    }}</small>
   </div>
 </template>

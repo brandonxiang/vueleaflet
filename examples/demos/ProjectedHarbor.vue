@@ -13,6 +13,13 @@ import { computed, ref } from 'vue';
 import { LControlScale, LMap, LMarker, LPolyline, LRectangle } from '../../src';
 import 'leaflet/dist/leaflet.css';
 
+const props = defineProps<{
+  locale?: 'en' | 'zh-CN';
+  translate?: MapOptions['translate'];
+}>();
+const t = (english: string, chinese: string) =>
+  props.locale === 'zh-CN' ? chinese : english;
+
 // A small, illustrative local projection. Use your provider's real projection
 // and tile matrix definitions when working with a national grid or WMTS.
 const origin: LatLngTuple = [50.89, -1.4];
@@ -67,11 +74,12 @@ const docks = [
   box(340, -90, 570, 400),
 ];
 const points = [
-  { name: 'West pier', position: at(-450, 0) },
-  { name: 'Survey origin', position: at(0, 0) },
-  { name: 'East pier', position: at(450, 0) },
+  { name: t('West pier', '西码头'), position: at(-450, 0) },
+  { name: t('Survey origin', '测量原点'), position: at(0, 0) },
+  { name: t('East pier', '东码头'), position: at(450, 0) },
 ];
 const mapOptions: MapOptions = {
+  translate: props.translate,
   crs: HarborCRS,
   minZoom: 1,
   maxZoom: 4,
@@ -104,7 +112,12 @@ function selectOnMap({ latlng }: LeafletPointerEvent) {
     :options="mapOptions"
     style="height: 350px; background: #dcecf2"
     role="region"
-    aria-label="Fictional harbor on a local coordinate grid"
+    :aria-label="
+      t(
+        'Fictional harbor on a local coordinate grid',
+        '使用本地坐标网格的虚构港口'
+      )
+    "
     @click="selectOnMap"
   >
     <LRectangle
@@ -141,7 +154,10 @@ function selectOnMap({ latlng }: LeafletPointerEvent) {
     <LMarker
       id="harbor-survey-pin"
       :position="selected"
-      :options="{ title: 'Survey point', alt: 'Survey point' }"
+      :options="{
+        title: t('Survey point', '测量点'),
+        alt: t('Survey point', '测量点'),
+      }"
     />
     <LControlScale :options="{ imperial: false }" />
   </LMap>
@@ -149,7 +165,7 @@ function selectOnMap({ latlng }: LeafletPointerEvent) {
     <div
       class="demo-buttons"
       role="group"
-      aria-label="Choose a harbor survey point"
+      :aria-label="t('Choose a harbor survey point', '选择港口测量点')"
     >
       <button
         v-for="point in points"
@@ -161,12 +177,18 @@ function selectOnMap({ latlng }: LeafletPointerEvent) {
       </button>
     </div>
     <output aria-live="polite">
-      East {{ Math.round(meters.x) }} m · North {{ Math.round(meters.y) }} m ·
-      {{ resolution.toFixed(2) }} m/px
+      {{
+        t(
+          `East ${Math.round(meters.x)} m · North ${Math.round(meters.y)} m · ${resolution.toFixed(2)} m/px`,
+          `东向 ${Math.round(meters.x)} 米 · 北向 ${Math.round(meters.y)} 米 · ${resolution.toFixed(2)} 米/像素`
+        )
+      }}
     </output>
-    <small
-      >Click the map to measure from the survey origin, or zoom to change the
-      resolution. Grid lines are 200 m apart; the harbor is fictional.</small
-    >
+    <small>{{
+      t(
+        'Click the map to measure from the survey origin, or zoom to change the resolution. Grid lines are 200 m apart; the harbor is fictional.',
+        '点击地图以测量相对于原点的坐标，或缩放以改变分辨率。网格线间距为 200 米；此港口为虚构。'
+      )
+    }}</small>
   </div>
 </template>

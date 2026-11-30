@@ -11,7 +11,15 @@ import {
 } from '../../src';
 import 'leaflet/dist/leaflet.css';
 
+const props = defineProps<{
+  locale?: 'en' | 'zh-CN';
+  translate?: MapOptions['translate'];
+}>();
+const t = (english: string, chinese: string) =>
+  props.locale === 'zh-CN' ? chinese : english;
+
 const mapOptions: MapOptions = {
+  translate: props.translate,
   center: [54.579, -3.131],
   zoom: 12,
   scrollWheelZoom: false,
@@ -43,23 +51,32 @@ type Route = {
 const routes: Route[] = [
   {
     id: 'shore',
-    name: 'Lakeside walk',
+    name: t('Lakeside walk', '湖畔步道'),
     color: '#176447',
     points: shore,
     stops: [
-      { label: 'Start · Keswick', index: 0 },
-      { label: 'Finish · Lakeside viewpoint', index: shore.length - 1 },
+      { label: t('Start · Keswick', '起点 · 凯西克'), index: 0 },
+      {
+        label: t('Finish · Lakeside viewpoint', '终点 · 湖畔观景点'),
+        index: shore.length - 1,
+      },
     ],
   },
   {
     id: 'woodland',
-    name: 'Woodland extension',
+    name: t('Woodland extension', '林地延伸步道'),
     color: '#5144a0',
     points: extension,
     stops: [
-      { label: 'Start · Keswick', index: 0 },
-      { label: 'Waypoint · Lakeside viewpoint', index: shore.length - 1 },
-      { label: 'Finish · Woodland viewpoint', index: extension.length - 1 },
+      { label: t('Start · Keswick', '起点 · 凯西克'), index: 0 },
+      {
+        label: t('Waypoint · Lakeside viewpoint', '途经 · 湖畔观景点'),
+        index: shore.length - 1,
+      },
+      {
+        label: t('Finish · Woodland viewpoint', '终点 · 林地观景点'),
+        index: extension.length - 1,
+      },
     ],
   },
 ];
@@ -73,7 +90,7 @@ function distance(points: LatLngTuple[]) {
         total + new LatLng(points[index]).distanceTo(new LatLng(point)),
       0
     );
-  return `${(meters / 1000).toFixed(1)} km`;
+  return `${(meters / 1000).toFixed(1)} ${t('km', '公里')}`;
 }
 </script>
 
@@ -83,7 +100,12 @@ function distance(points: LatLngTuple[]) {
     :options="mapOptions"
     style="height: 350px"
     role="region"
-    aria-label="Compare two example trails near Derwentwater"
+    :aria-label="
+      t(
+        'Compare two example trails near Derwentwater',
+        '对比德文特湖附近的两条示例步道'
+      )
+    "
   >
     <LTileLayer
       url-template="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -105,7 +127,11 @@ function distance(points: LatLngTuple[]) {
     <LControlScale :options="{ imperial: false }" />
   </LMap>
   <div class="demo-controls">
-    <div class="demo-buttons" role="group" aria-label="Compare routes">
+    <div
+      class="demo-buttons"
+      role="group"
+      :aria-label="t('Compare routes', '对比路线')"
+    >
       <button
         v-for="item in routes"
         :key="item.id"
@@ -118,11 +144,18 @@ function distance(points: LatLngTuple[]) {
     </div>
     <p aria-live="polite">
       <strong>{{ route.name }}</strong> · {{ distance(route.points) }} ·
-      {{ route.stops.length }} marked stops
+      {{
+        t(
+          `${route.stops.length} marked stops`,
+          `${route.stops.length} 个标记点`
+        )
+      }}
     </p>
-    <small
-      >Hover or focus a pin to view its label. Distances follow the sample
-      lines; these are not navigation routes.</small
-    >
+    <small>{{
+      t(
+        'Hover or focus a pin to view its label. Distances follow the sample lines; these are not navigation routes.',
+        '悬停或聚焦标记可查看标签。距离沿示意线计算，这些路线不用于导航。'
+      )
+    }}</small>
   </div>
 </template>

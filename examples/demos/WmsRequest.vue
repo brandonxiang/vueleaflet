@@ -10,10 +10,25 @@ import { computed, ref, shallowRef, watch } from 'vue';
 import { LMap, LRectangle, LTileLayerWMS } from '../../src';
 import 'leaflet/dist/leaflet.css';
 
+const props = defineProps<{
+  locale?: 'en' | 'zh-CN';
+  translate?: MapOptions['translate'];
+}>();
+const t = (english: string, chinese: string) =>
+  props.locale === 'zh-CN' ? chinese : english;
+
 const modes = [
-  { label: 'Send a style', value: 'named', param: 'contours' },
-  { label: 'Clear with null', value: 'null', param: null },
-  { label: 'Clear with undefined', value: 'undefined', param: undefined },
+  {
+    label: t('Send a style', '发送样式参数'),
+    value: 'named',
+    param: 'contours',
+  },
+  { label: t('Clear with null', '用 null 清除'), value: 'null', param: null },
+  {
+    label: t('Clear with undefined', '用 undefined 清除'),
+    value: 'undefined',
+    param: undefined,
+  },
 ] as const;
 const mode = ref<(typeof modes)[number]['value']>('named');
 const layer = shallowRef<WMSTileLayer>();
@@ -29,6 +44,7 @@ const footprint = [
   EPSG3857.pointToLatLng(southeast, tile.z),
 ];
 const mapOptions: MapOptions = {
+  translate: props.translate,
   center: EPSG3857.pointToLatLng(northwest.add([size / 2, size / 2]), tile.z),
   zoom: tile.z,
   zoomControl: false,
@@ -77,7 +93,12 @@ watch(
     :options="mapOptions"
     style="height: 300px; background: #e7eff1"
     role="region"
-    aria-label="Map preview of one Web Mercator tile footprint"
+    :aria-label="
+      t(
+        'Map preview of one Web Mercator tile footprint',
+        'Web 墨卡托瓦片范围预览'
+      )
+    "
   >
     <LRectangle
       :lat-lng-bounds="footprint"
@@ -99,7 +120,9 @@ watch(
     <div
       class="demo-buttons"
       role="group"
-      aria-label="Choose the WMS styles parameter"
+      :aria-label="
+        t('Choose the WMS styles parameter', '选择 WMS 的 styles 参数')
+      "
     >
       <button
         v-for="item in modes"
@@ -112,16 +135,19 @@ watch(
       </button>
     </div>
     <output aria-live="polite">{{
-      stylesSent ? `styles=${stylesSent}` : 'styles omitted'
+      stylesSent
+        ? `styles=${stylesSent}`
+        : t('styles omitted', '已省略 styles 参数')
     }}</output>
     <label class="demo-export">
-      Generated GetMap URL
+      {{ t('Generated GetMap URL', '生成的 GetMap URL') }}
       <textarea rows="3" readonly :value="url" spellcheck="false"></textarea>
     </label>
-    <small
-      >The square marks tile {{ tileZoom }}/{{ tileX }}/{{ tileY }}. Leaflet
-      generates the URL and bounding box locally; no WMS server is
-      contacted.</small
-    >
+    <small>{{
+      t(
+        `The square marks tile ${tileZoom}/${tileX}/${tileY}. Leaflet generates the URL and bounding box locally; no WMS server is contacted.`,
+        `方框标记瓦片 ${tileZoom}/${tileX}/${tileY}。Leaflet 在本地生成 URL 和边界框，不会访问 WMS 服务器。`
+      )
+    }}</small>
   </div>
 </template>

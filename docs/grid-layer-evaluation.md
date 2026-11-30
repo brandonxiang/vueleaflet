@@ -1,31 +1,16 @@
-# LGridLayer Evaluation
+# LGridLayer Decision
 
-## Decision
+**Status: deferred.** `vueleaflet` does not export an `LGridLayer` component. Use `LTileLayer` or `LTileLayerWMS` for URL-based tiles. If a plugin already provides a custom Leaflet layer, see the [plugin extension guide](plugin-extension.md).
 
-Do not add `LGridLayer` in the current implementation batch.
+## Rationale
 
-## Why
+The main reason to wrap Leaflet's [`GridLayer`](https://leafletjs.com/reference.html#gridlayer) is to let the caller implement `createTile`, not simply to expose `tileSize`, `opacity`, `zIndex`, and `pane`. The API must also define how to handle asynchronous tile completion and cleanup when tiles leave the viewport or the map unmounts. A Vue slot renderer and a DOM callback have different lifecycle requirements, so neither is a public API today.
 
-`LGridLayer` is useful for custom tile rendering, but its main value comes from overriding `createTile`. A Vue component wrapper would need to expose either:
+## Acceptance criteria
 
-- a render callback that creates tile DOM nodes, or
-- a subclass factory that users pass into the component.
+- [ ] Users can render custom tile content without subclassing Leaflet themselves.
+- [ ] The API documents what happens when a tile is removed before rendering finishes.
+- [ ] Tests cover tile creation, removal, and cleanup on component unmount.
+- [ ] A browser example demonstrates custom tiles while panning and zooming.
 
-Both APIs are more complex than current `vueleaflet` components, and they need browser-level examples to prove tile lifecycle behavior.
-
-## Recommended path
-
-1. Finish standard layer/event/update behavior first.
-2. Add one documented plugin wrapper using `docs/plugin-extension.md`.
-3. Design `LGridLayer` as a separate feature with:
-   - `tileSize`, `opacity`, `zIndex`, and pane options;
-   - a `createTile` prop or slot-driven tile renderer;
-   - tests for tile creation and cleanup;
-   - a real example that renders custom tile content.
-
-## Acceptance criteria for future implementation
-
-- [ ] Users can provide custom tile rendering logic.
-- [ ] Tile creation and cleanup are tested.
-- [ ] Example demonstrates custom tile content.
-- [ ] API does not require users to subclass Leaflet manually.
+See the [component roadmap](leaflet-component-roadmap.md) for the wider scope.
