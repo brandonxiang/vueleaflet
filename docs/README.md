@@ -12,5 +12,5 @@
 - [Plugin extension guide](plugin-extension.md) — wrap a Leaflet layer inside this repository.
 - [Component roadmap](leaflet-component-roadmap.md) — shipped capabilities and future scope.
 - [Maintenance checklist](todo.md) — what to check when changing the library or examples.
-- [LGridLayer decision](grid-layer-evaluation.md) — why a wrapper is deferred and what would justify adding one.
+- [LGridLayer design](grid-layer-evaluation.md) — custom tile rendering and cancellation.
 - [Release workflow](release.md) — changelog, validation, and release tooling.

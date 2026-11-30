@@ -77,7 +77,9 @@ const mapOptions = {
 | ------------------- | ---------------------------------------------------------------------------------------------------------- |
 | 🗺️ Map              | `LMap`, `LPane`                                                                                            |
 | 🗂️ Layer containers | `LLayerGroup`, `LFeatureGroup`                                                                             |
-| 🧱 Raster layers    | `LTilelayer`, `LTileLayer`, `LTileLayerWMS`                                                                |
+| 🧱 Raster layers    | `LTilelayer`, `LTileLayer`, `LTileLayerWMS`, `LGridLayer`                                                  |
+| 🔌 Native layers    | `LNativeLayer`                                                                                             |
+| Icons and renderers | `LIcon`, `LDivIcon`, `LCanvas`, `LSVG`                                                                     |
 | 📍 Marker/overlays  | `LMarker`, `LPopup`, `LTooltip`, `LImageOverlay`, `LVideoOverlay`, `LSVGOverlay`                           |
 | 📐 Vector layers    | `LCircle`, `LCircleMarker`, `LPolygon`, `LPolyline`, `LRectangle`, `LGeojson`                              |
 | 🎛️ Controls         | `LControl`, `LControlAttribution`, `LControlLayers`, `LControlScale`, `LControlZoom`, `LControlFullscreen` |

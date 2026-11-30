@@ -6,6 +6,7 @@ Notable changes to vueleaflet and its website. See the [Simplified Chinese chang
 
 ### Added
 
+- Added `LGridLayer` for custom tiles with cancellation, `LNativeLayer` for existing Leaflet layers, and slot-based `LIcon`, `LDivIcon`, `LCanvas`, and `LSVG` components. A custom tiles demo shows all six without a tile server.
 - Added a bilingual changelog to the website, with links to published releases.
 - Added syntax highlighting for the quick start, documentation, and interactive example source. Code blocks follow the site theme, and copying still returns plain source.
 

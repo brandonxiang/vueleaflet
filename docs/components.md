@@ -8,6 +8,7 @@ For installation and a first map, see the [quick start](../README.md). This refe
 - [Markers and overlays](#markers-and-overlays)
 - [Vector layers and GeoJSON](#vector-layers)
 - [Controls](#controls)
+- [Custom layers, icons and renderers](#custom-layers-icons-and-renderers)
 - [Extension API](#extension-api)
 
 ## Map
@@ -259,6 +260,43 @@ Nest `<LControlFullscreen />` inside `LMap`. Pass `:options="{ pseudo: true }"` 
 | `overlays`   | `Record<string, Layer>` | Overlay layers keyed by display label; each can be toggled independently. |
 
 Use `options.title` for the collapsed toggle's label.
+
+## Custom layers, icons and renderers
+
+See the [custom tiles demo](https://vueleaflet.brandonxiang.top/?demo=custom-tiles#examples) for all six components in one map with no tile server.
+
+### LGridLayer
+
+| Prop         | Type               | Required | Description                                       |
+| ------------ | ------------------ | -------- | ------------------------------------------------- |
+| `renderTile` | `GridTileRenderer` | Yes      | Initial callback that fills the supplied `<div>`. |
+| `options`    | `GridLayerOptions` | No       | Initial Leaflet grid layer options.               |
+
+`GridTileRenderer` takes a `GridTileContext` with `tile: HTMLDivElement`, `coords` (`x`, `y`, `z`), `size` (a Leaflet `Point` in pixels), and `signal: AbortSignal`. Fill the div and return `void` or a promise. Throw or reject to report an error. When Leaflet removes a tile or the component unmounts, its signal is aborted and late completions are ignored. Pass the signal to async APIs or use it to dispose custom work. Use a new Vue `key` to replace the callback or options.
+
+Forwards the [shared layer events](#shared-layer-events) plus `@loading`, `@load`, `@tileloadstart`, `@tileload`, `@tileerror`, and `@tileunload` while listeners are attached. Use the signal rather than `@tileunload` for cleanup during component teardown.
+
+### LNativeLayer
+
+The required `layer: Layer | null` prop accepts an existing Leaflet layer or plugin instance. It is attached to the nearest map or layer group and detached on unmount. The prop is reactive by identity: replacing it detaches the old instance; `null` detaches without a replacement. Let this component be the instance’s only owner, and store it with `shallowRef` or `markRaw` if it needs to be in Vue state. Forwards the [shared layer events](#shared-layer-events).
+
+### LIcon and LDivIcon
+
+| Component  | `options` prop                                                      | Default scoped slot             |
+| ---------- | ------------------------------------------------------------------- | ------------------------------- |
+| `LIcon`    | Required `IconOptions` with an `iconUrl` string.                    | `{ icon }`, a Leaflet `Icon`    |
+| `LDivIcon` | Optional `DivIconOptions`. Use trusted HTML only in `options.html`. | `{ icon }`, a Leaflet `DivIcon` |
+
+Pass the slot value into `LMarker.options.icon`. These components create the icon once; remount the icon wrapper to change its options. They do not add anything to the map by themselves.
+
+### LCanvas and LSVG
+
+| Component | `options` prop              | Default scoped slot                |
+| --------- | --------------------------- | ---------------------------------- |
+| `LCanvas` | Optional `CanvasOptions`.   | `{ renderer }`, a Leaflet `Canvas` |
+| `LSVG`    | Optional `RendererOptions`. | `{ renderer }`, a Leaflet `SVG`    |
+
+Pass the slot value into `LMap.options.renderer` or a vector layer’s initial `options.renderer`. Leaflet attaches the renderer when a vector needs it. Options are initial-only. Use one instance per map; remount the consuming map or vector to switch renderers. `LSVG` draws vectors and is distinct from `LSVGOverlay`, which places an SVG image inside geographic bounds.
 
 ## Extension API
 

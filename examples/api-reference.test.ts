@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import * as library from '../src';
-import { layerEvents, mapEvents, markerEvents } from '../src/utils/events';
+import {
+  gridLayerEvents,
+  layerEvents,
+  mapEvents,
+  markerEvents,
+} from '../src/utils/events';
 import { sections } from './api-reference';
 import { extensionApi } from './api-extensions';
 
@@ -45,6 +50,8 @@ describe('website component reference', () => {
     ]);
     expect(events('LMarker')).toEqual(markerEvents);
     expect(events('LTileLayer')).toEqual(layerEvents);
+    expect(events('LGridLayer')).toEqual(gridLayerEvents);
+    expect(events('LNativeLayer')).toEqual(layerEvents);
     expect(events('LFeatureGroup')).toBeUndefined();
     expect(events('LPopup')).toBeUndefined();
   });

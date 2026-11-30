@@ -1,16 +1,7 @@
-# LGridLayer Decision
+# LGridLayer Design
 
-**Status: deferred.** `vueleaflet` does not export an `LGridLayer` component. Use `LTileLayer` or `LTileLayerWMS` for URL-based tiles. If a plugin already provides a custom Leaflet layer, see the [plugin extension guide](plugin-extension.md).
+`LGridLayer` wraps Leaflet's [`GridLayer`](https://leafletjs.com/reference-2.0.0.html#gridlayer) for locally rendered tiles. See the [component reference](components.md#lgridlayer) and [interactive example](https://vueleaflet.brandonxiang.top/?demo=custom-tiles#examples).
 
-## Rationale
+The wrapper owns the tile element and passes it to `renderTile` with its pixel size, wrapped coordinates and an abort signal. A caller can append Canvas or DOM content. A promise delays Leaflet's ready notification; a rejection reports a tile error. When Leaflet removes a tile, the signal aborts and completion is ignored, even if a new tile with the same coordinates has already been created. For URL-based tiles, use `LTileLayer` or `LTileLayerWMS`; for a plugin-provided grid layer, use `LNativeLayer`.
 
-The main reason to wrap Leaflet's [`GridLayer`](https://leafletjs.com/reference.html#gridlayer) is to let the caller implement `createTile`, not simply to expose `tileSize`, `opacity`, `zIndex`, and `pane`. The API must also define how to handle asynchronous tile completion and cleanup when tiles leave the viewport or the map unmounts. A Vue slot renderer and a DOM callback have different lifecycle requirements, so neither is a public API today.
-
-## Acceptance criteria
-
-- [ ] Users can render custom tile content without subclassing Leaflet themselves.
-- [ ] The API documents what happens when a tile is removed before rendering finishes.
-- [ ] Tests cover tile creation, removal, and cleanup on component unmount.
-- [ ] A browser example demonstrates custom tiles while panning and zooming.
-
-See the [component roadmap](leaflet-component-roadmap.md) for the wider scope.
+A Vue slot per tile is intentionally not supported: the callback keeps tile DOM and cancellation ownership explicit without mounting a Vue subtree per tile.

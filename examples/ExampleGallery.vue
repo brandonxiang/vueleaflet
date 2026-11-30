@@ -26,6 +26,8 @@ import ProjectedHarbor from './demos/ProjectedHarbor.vue';
 import projectedHarborSource from './demos/ProjectedHarbor.vue?raw';
 import WmsRequest from './demos/WmsRequest.vue';
 import wmsRequestSource from './demos/WmsRequest.vue?raw';
+import CustomTiles from './demos/CustomTiles.vue';
+import customTilesSource from './demos/CustomTiles.vue?raw';
 
 const examples = computed(() => [
   {
@@ -69,6 +71,26 @@ const examples = computed(() => [
     view: WmsRequest,
     source: wmsRequestSource,
     file: 'WmsRequest.vue',
+  },
+  {
+    id: 'custom-tiles',
+    label: t('Custom tiles and layers', '自定义瓦片与图层'),
+    title: t('Draw a map without a tile server', '不依赖瓦片服务器绘制地图'),
+    description: t(
+      'Pan or zoom to draw new tiles. Toggle a native Leaflet circle and compare image and HTML icons, a Canvas point, and an SVG line.',
+      '平移或缩放地图来绘制新瓦片。切换 Leaflet 原生圆形，查看图片和 HTML 图标、Canvas 圆点和 SVG 线条。'
+    ),
+    components: [
+      'LGridLayer',
+      'LNativeLayer',
+      'LIcon',
+      'LDivIcon',
+      'LCanvas',
+      'LSVG',
+    ],
+    view: CustomTiles,
+    source: customTilesSource,
+    file: 'CustomTiles.vue',
   },
   {
     id: 'zones',

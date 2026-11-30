@@ -28,8 +28,10 @@ export const useLeafletLayer = <TLayer extends Layer>(
   );
   const layerRef = shallowRef<TLayer | null>(null) as ShallowRef<TLayer | null>;
   let unbindEvents: (() => void) | undefined;
+  let disposed = false;
 
   nextTick(() => {
+    if (disposed) return;
     const layer = createLayer();
     layerRef.value = layer;
     if (options.attrs && options.events) {
@@ -43,6 +45,7 @@ export const useLeafletLayer = <TLayer extends Layer>(
   });
 
   onBeforeUnmount(() => {
+    disposed = true;
     unbindEvents?.();
     if (layerRef.value) {
       provider?.removeLayer(layerRef.value);

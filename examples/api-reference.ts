@@ -1,4 +1,9 @@
-import { layerEvents, mapEvents, markerEvents } from '../src/utils/events';
+import {
+  gridLayerEvents,
+  layerEvents,
+  mapEvents,
+  markerEvents,
+} from '../src/utils/events';
 
 type Text = [english: string, chinese: string];
 type ApiProp = [
@@ -480,6 +485,120 @@ export const sections: Section[] = [
         ],
         events: layerEvents,
         demo: 'zones',
+      },
+    ],
+  },
+  {
+    id: 'custom-layers',
+    title: ['Custom layers, icons and renderers', '自定义图层、图标与渲染器'],
+    components: [
+      {
+        names: ['LGridLayer'],
+        description: [
+          'Render local Canvas or DOM content as individual Leaflet tiles. No tile server is required.',
+          '用 Canvas 或 DOM 内容绘制 Leaflet 瓦片，无需瓦片服务器。',
+        ],
+        props: [
+          [
+            'renderTile',
+            'GridTileRenderer',
+            true,
+            [
+              'Initial callback that fills the supplied div. It receives tile, coords (x/y/z), size, and signal. Return void or a promise. Throw or reject to report tileerror. The signal is aborted on tile removal or unmount; late results are ignored. Use a new key to replace the callback.',
+              '初始化时传入回调，用于填充提供的 div；参数包含 tile、coords（x/y/z）、size 和 signal。可直接返回或返回 Promise。抛出异常或拒绝 Promise 会触发 tileerror。瓦片移除或组件卸载时 signal 会取消，迟到的结果会被忽略。更换回调时请使用新的 key。',
+            ],
+          ],
+          options('GridLayerOptions'),
+        ],
+        events: gridLayerEvents,
+        demo: 'custom-tiles',
+      },
+      {
+        names: ['LNativeLayer'],
+        description: [
+          'Attach an existing Leaflet layer or plugin instance to the nearest map or layer group. The wrapper detaches it on unmount. Give each layer instance one owner.',
+          '将已有的 Leaflet 图层或插件实例挂载到最近的地图或图层组；组件卸载时移除该实例。每个图层实例应只有一个挂载者。',
+        ],
+        props: [
+          [
+            'layer',
+            'Layer | null',
+            true,
+            [
+              'Reactive by identity. Switching instances detaches the old one; null detaches without replacing it. Use shallowRef or markRaw to store the instance in Vue state.',
+              '按实例响应式更新。传入新实例会移除旧实例；传入 null 仅移除图层。在 Vue 状态中保存实例时请使用 shallowRef 或 markRaw。',
+            ],
+          ],
+        ],
+        events: layerEvents,
+        demo: 'custom-tiles',
+      },
+      {
+        names: ['LIcon'],
+        description: [
+          'Create an image-based Leaflet Icon.',
+          '创建使用图片的 Leaflet Icon。',
+        ],
+        props: [
+          [
+            'options',
+            'IconOptions & { iconUrl: string }',
+            true,
+            [
+              'Initial options with a required image URL. Remount to change the icon.',
+              '初始化选项，必须包含图片 URL。更换图标时请重新挂载。',
+            ],
+          ],
+        ],
+        slot: [
+          'Receives { icon }; pass it to LMarker.options.icon.',
+          '接收 { icon }，将其传给 LMarker.options.icon。',
+        ],
+        demo: 'custom-tiles',
+      },
+      {
+        names: ['LDivIcon'],
+        description: [
+          'Create a Leaflet DivIcon for HTML or CSS-based markers. Use only trusted HTML in options.html.',
+          '为 HTML 或 CSS 标记创建 Leaflet DivIcon。options.html 只应传入可信的 HTML。',
+        ],
+        props: [
+          options('DivIconOptions', [
+            'Initial options. Remount to change the icon.',
+            '初始化选项。更换图标时请重新挂载。',
+          ]),
+        ],
+        slot: [
+          'Receives { icon }; pass it to LMarker.options.icon.',
+          '接收 { icon }，将其传给 LMarker.options.icon。',
+        ],
+        demo: 'custom-tiles',
+      },
+      {
+        names: ['LCanvas'],
+        description: [
+          'Create a Leaflet Canvas renderer. Use a separate instance for each map.',
+          '创建 Leaflet Canvas 渲染器。每张地图应使用独立的渲染器实例。',
+        ],
+        props: [options('CanvasOptions')],
+        slot: [
+          'Receives { renderer }; pass it to LMap.options.renderer or a vector layer’s initial options.renderer. Leaflet manages its lifecycle.',
+          '接收 { renderer }，将其传给 LMap.options.renderer 或矢量图层的初始 options.renderer。渲染器由 Leaflet 管理。',
+        ],
+        demo: 'custom-tiles',
+      },
+      {
+        names: ['LSVG'],
+        description: [
+          'Create a Leaflet SVG vector renderer, not an SVG image overlay. Use a separate instance for each map.',
+          '创建 Leaflet SVG 矢量渲染器，而非 SVG 图片覆盖物。每张地图应使用独立的渲染器实例。',
+        ],
+        props: [options('RendererOptions')],
+        slot: [
+          'Receives { renderer }; pass it to LMap.options.renderer or a vector layer’s initial options.renderer. Leaflet manages its lifecycle.',
+          '接收 { renderer }，将其传给 LMap.options.renderer 或矢量图层的初始 options.renderer。渲染器由 Leaflet 管理。',
+        ],
+        demo: 'custom-tiles',
       },
     ],
   },

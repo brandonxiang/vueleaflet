@@ -4,18 +4,19 @@ The library targets Leaflet 2 and Vue 3. See the [component reference](component
 
 ## Shipped
 
-| Area                | Capabilities                                                                                                                 |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Map and composition | `LMap` view models, `LPane`, nested `LLayerGroup` and `LFeatureGroup`                                                        |
-| Layers and overlays | Tile and WMS layers, image/video/SVG overlays, markers, vectors, and GeoJSON feature synchronization                         |
-| Vue content         | `LControl`, `LPopup`, and `LTooltip` default slots                                                                           |
-| Leaflet 2           | Pointer events with legacy mouse aliases, fullscreen control, marker rotation, localized controls, and projected CRS options |
-| Examples            | Interactive gallery with copyable Vue source and a separate Vue Vapor interoperability demo                                  |
+| Area                     | Capabilities                                                                                                                 |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Map and composition      | `LMap` view models, `LPane`, nested `LLayerGroup` and `LFeatureGroup`                                                        |
+| Layers and overlays      | Tile and WMS layers, image/video/SVG overlays, markers, vectors, and GeoJSON feature synchronization                         |
+| Custom and native layers | `LGridLayer` for callback-rendered tiles, `LNativeLayer` for existing Leaflet layers                                         |
+| Icons and renderers      | `LIcon`, `LDivIcon`, `LCanvas`, and `LSVG` scoped-slot components                                                            |
+| Vue content              | `LControl`, `LPopup`, and `LTooltip` default slots                                                                           |
+| Leaflet 2                | Pointer events with legacy mouse aliases, fullscreen control, marker rotation, localized controls, and projected CRS options |
+| Examples                 | Interactive gallery with copyable Vue source and a separate Vue Vapor interoperability demo                                  |
 
 ## Future scope
 
-- **Custom tile rendering:** `LGridLayer` is not exported. See the [decision and acceptance criteria](grid-layer-evaluation.md) before proposing a public API.
-- **Plugin integrations:** Start with a concrete plugin and use the [internal extension pattern](plugin-extension.md). There is no public component factory.
+- **Plugin integrations:** Use `LNativeLayer` for existing Leaflet layers, or start with a concrete plugin and see the [extension guide](plugin-extension.md) if you need a dedicated component. There is no public component factory.
 - **Examples:** When adding or changing a public capability, update the reference and provide a focused example when it helps explain the behavior.
 
 ## Design principles

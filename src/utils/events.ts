@@ -38,6 +38,16 @@ export const layerEvents = [
   'tooltipclose',
 ];
 
+export const gridLayerEvents = [
+  ...layerEvents,
+  'loading',
+  'load',
+  'tileloadstart',
+  'tileload',
+  'tileerror',
+  'tileunload',
+];
+
 export const markerEvents = [
   ...layerEvents,
   'dragstart',
