@@ -20,6 +20,7 @@ describe('website changelog', () => {
     expect(zh.querySelector('h1')?.textContent).toBe('更新日志');
     expect(headings(zh)).toEqual(headings(en));
     expect(headings(en)).toContain('unreleased');
+    expect(headings(en)).toContain('v4.0.0-beta.2');
     expect(headings(en)).toContain('v4.0.0-beta.1');
     expect(headings(en)).toContain('v3.0.3');
   });
